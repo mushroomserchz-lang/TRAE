@@ -191,6 +191,7 @@ class BiliClient:
         need_login: bool = False,
         raw: bool = False,
         timeout: float | None = None,
+        headers: dict | None = None,
     ) -> Any:
         if need_login and not self.is_logged_in():
             raise BiliError(
@@ -213,6 +214,7 @@ class BiliClient:
                         params=query or None,
                         data=data,
                         timeout=timeout or self.cfg.timeout,
+                        headers=headers,
                     )
                 except requests.RequestException as exc:
                     last_error = exc

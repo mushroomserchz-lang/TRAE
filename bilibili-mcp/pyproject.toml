@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bilibili-mcp"
-version = "0.2.0"
+version = "0.3.0"
 description = "Bilibili MCP 服务：搜索、观看、播放、评论、收藏与账号运营，支持 stdio 与 HTTP/局域网"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -20,3 +20,6 @@ bili-mcp = "bili_mcp.__main__:main"
 
 [tool.setuptools.packages.find]
 include = ["bili_mcp*"]
+
+[tool.setuptools.package-data]
+bili_mcp = ["web/*.html"]
