@@ -1,0 +1,36 @@
+name: TRAE 每日签到
+
+on:
+  schedule:
+    # UTC 时间；01:30 / 05:30 UTC = 北京时间 09:30 / 13:30
+    - cron: "30 1 * * *"
+    - cron: "30 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: trae-checkin
+  cancel-in-progress: false
+
+jobs:
+  checkin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Run check-in
+        env:
+          TRAE_SESSION: ${{ secrets.TRAE_SESSION }}
+          TRAE_TOKEN: ${{ secrets.TRAE_TOKEN }}
+          TRAE_DEVICE_ID: ${{ secrets.TRAE_DEVICE_ID }}
+          TRAE_RETRIES: "2"
+        run: python checkin.py
