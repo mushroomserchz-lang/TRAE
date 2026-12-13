@@ -20,6 +20,8 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.ProgressBar
 import android.widget.TextView
+import org.json.JSONObject
+import java.io.File
 
 class MainActivity : Activity() {
     private lateinit var webView: WebView
@@ -93,6 +95,16 @@ class MainActivity : Activity() {
         }
     }
 
+    private fun serverPort(): Int {
+        return try {
+            val file = File(filesDir, "settings.json")
+            if (!file.exists()) return 8765
+            JSONObject(file.readText()).optJSONObject("mcp")?.optInt("port", 8765) ?: 8765
+        } catch (_: Exception) {
+            8765
+        }
+    }
+
     private fun load() {
         if (isFinishing) return
         loaded = false
@@ -101,7 +113,7 @@ class MainActivity : Activity() {
         progress.visibility = View.VISIBLE
         hint.visibility = View.VISIBLE
         hint.text = "正在启动 AI 服务…"
-        webView.loadUrl("http://127.0.0.1:8765/")
+        webView.loadUrl("http://127.0.0.1:${serverPort()}/")
     }
 
     private fun retry() {
@@ -117,7 +129,9 @@ class MainActivity : Activity() {
         hint.visibility = View.VISIBLE
         progress.visibility = View.VISIBLE
         handler.postDelayed({
-            if (!loaded && !isFinishing) webView.loadUrl("http://127.0.0.1:8765/")
+            if (!loaded && !isFinishing) {
+                webView.loadUrl("http://127.0.0.1:${serverPort()}/")
+            }
         }, 900)
     }
 

@@ -311,6 +311,7 @@ button{cursor:pointer;border:0;background:none}
           <div class="field"><label>端口</label><input type="number" id="setMcpPort" min="1024" max="65535"></div>
           <div class="field"><label>允许局域网访问</label><div class="switch" id="swLan" onclick="toggleLanSwitch()"></div></div>
           <div class="field"><label>开启写操作<div class="desc">私信发送、点赞等</div></label><div class="switch" id="swWrite" onclick="toggleWriteSwitch()"></div></div>
+          <div class="field"><label>应用内服务<div class="desc">修改端口或 Token 后需重启</div></label><button class="small-btn" onclick="restartServer()">重启服务</button></div>
           <div class="notice">把上面的地址和 Token 填到支持 MCP 的应用里，即可让外部 AI 操作这台手机上的 B 站助手。修改端口后需要重启应用内服务。</div>
         </div>
       </div>
@@ -720,8 +721,20 @@ async function saveSettings(){
   } catch (e) { toast('保存失败：' + e.message); }
 }
 
-async function importCookie(){
-  const cookie = $('cookieInput').value.trim();
+async function restartServer(){
+  try {
+    await saveSettings();
+    if (window.AndroidBridge && AndroidBridge.restartServer) {
+      toast('正在重启应用内服务…');
+      AndroidBridge.restartServer();
+      setTimeout(() => location.reload(), 2800);
+    } else {
+      toast('当前在浏览器中运行，请手动重启后端服务');
+    }
+  } catch (e) { toast('重启失败：' + e.message); }
+}
+
+async function importCookie(){  const cookie = $('cookieInput').value.trim();
   if (!cookie) return toast('请先粘贴 Cookie');
   try {
     await api('/api/login/import', { method:'POST', body: JSON.stringify({ cookie }) });
