@@ -73,6 +73,8 @@ def register(
         max_per_hour: int | None = None,
         signature: str | None = None,
         poll_interval: int | None = None,
+        memory_enabled: bool | None = None,
+        memory_turns: int | None = None,
     ) -> dict:
         """修改自动回复策略。白名单与关键词至少配置一项，否则不会自动回复。"""
         patch = {"auto_reply": {}}
@@ -91,6 +93,10 @@ def register(
             policy["signature"] = str(signature)
         if poll_interval is not None:
             policy["poll_interval"] = max(15, int(poll_interval))
+        if memory_enabled is not None:
+            policy["memory_enabled"] = bool(memory_enabled)
+        if memory_turns is not None:
+            policy["memory_turns"] = max(1, min(30, int(memory_turns)))
         settings = update_settings(config, patch)
         return {"settings": _public_settings(settings)}
 

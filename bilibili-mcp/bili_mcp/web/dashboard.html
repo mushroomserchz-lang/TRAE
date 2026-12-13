@@ -7,13 +7,14 @@
 <title>Bili AI</title>
 <style>
 :root{
-  --pink:#fb7299; --pink-dark:#e85c82; --blue:#00a1d6; --bg:#f5f6f8; --card:#ffffff;
-  --text:#1f2329; --muted:#8a9099; --line:#e8eaed; --soft:#f0f2f5; --green:#22a06b;
-  --shadow:0 1px 2px rgba(16,24,40,.04),0 4px 16px rgba(16,24,40,.06);
-  --radius:18px; --nav-h:64px;
+  --pink:#fb7299;--pink-2:#ff9ab8;--blue:#00a1d6;--bg:#f5f6f8;--card:#fff;
+  --text:#1f2329;--muted:#8a9099;--line:#e8eaed;--soft:#f0f2f5;--green:#22a06b;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 6px 20px rgba(16,24,40,.07);
+  --radius:18px;--nav-h:66px;--mirror:#f7f8fa;
 }
-@media (prefers-color-scheme: dark){
-  :root{--bg:#0f1115;--card:#181b21;--text:#eef1f5;--muted:#8d95a3;--line:#262a32;--soft:#20242b;--shadow:none;}
+html[data-theme="dark"]{
+  --bg:#0e1014;--card:#171a20;--text:#eef1f5;--muted:#8d95a3;--line:#252a32;
+  --soft:#1e222a;--shadow:none;--mirror:#111419;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;padding:0;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;font-size:15px;line-height:1.45}
@@ -21,356 +22,472 @@ body{min-height:100vh;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bot
 img{display:block;max-width:100%}
 button,input,textarea,select{font:inherit;color:inherit}
 button{cursor:pointer;border:0;background:none}
+a{color:inherit;text-decoration:none}
+.ico{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
 .hidden{display:none!important}
-.app{max-width:680px;margin:0 auto;min-height:100vh;background:var(--bg)}
-.topbar{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;padding:14px 16px 12px;background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid transparent}
+.app{max-width:720px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:11px;padding:12px 16px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(18px);border-bottom:1px solid transparent}
 .topbar.scrolled{border-bottom-color:var(--line)}
-.brand{width:38px;height:38px;border-radius:13px;background:linear-gradient(135deg,#ff9ab8,#fb7299);display:grid;place-items:center;color:#fff;font-weight:800;font-size:19px;box-shadow:0 6px 16px rgba(251,114,153,.35);flex:none}
-.topbar h1{font-size:19px;margin:0;font-weight:750;letter-spacing:-.2px}
-.topbar .sub{font-size:11px;color:var(--muted);margin-top:1px}
-.top-actions{margin-left:auto;display:flex;gap:6px}
-.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;color:var(--text);background:var(--soft)}
+.brand{width:40px;height:40px;border-radius:14px;background:linear-gradient(145deg,var(--pink-2),var(--pink));display:grid;place-items:center;box-shadow:0 8px 20px rgba(251,114,153,.32);flex:none}
+.brand svg{width:24px;height:24px}
+.topbar h1{font-size:18px;margin:0;font-weight:750;letter-spacing:-.3px}
+.topbar .sub{font-size:11px;color:var(--muted);margin-top:1px;display:flex;align-items:center;gap:5px}
+.live-dot{width:6px;height:6px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(34,160,107,.14)}
+.top-actions{margin-left:auto;display:flex;gap:7px}
+.icon-btn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--text)}
 .icon-btn:active{transform:scale(.94)}
-.icon-btn svg{width:20px;height:20px}
-.page{display:none;padding:4px 16px 24px;animation:fade .22s ease}
+.page{display:none;padding:2px 14px 26px;animation:fade .2s ease}
 .page.active{display:block}
 @keyframes fade{from{opacity:.5;transform:translateY(4px)}to{opacity:1;transform:none}}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:14px 2px 10px}
-.section-head h2{font-size:16px;margin:0;font-weight:700}
+.section-head{display:flex;align-items:center;justify-content:space-between;margin:16px 2px 10px}
+.section-head h2{font-size:16px;margin:0;font-weight:720}
 .section-head .hint{font-size:12px;color:var(--muted)}
-.card{background:var(--card);border-radius:var(--radius);box-shadow:var(--shadow);border:1px solid color-mix(in srgb,var(--line) 70%,transparent)}
-.searchbar{display:flex;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:11px 14px;box-shadow:var(--shadow);margin:6px 0 16px}
-.searchbar svg{width:19px;height:19px;color:var(--muted);flex:none}
-.searchbar input{flex:1;border:0;outline:0;background:transparent;font-size:15px}
-.searchbar input::placeholder{color:var(--muted)}
-.video-list{display:flex;flex-direction:column;gap:10px}
-.video-row{display:flex;gap:12px;padding:10px;background:var(--card);border-radius:16px;border:1px solid color-mix(in srgb,var(--line) 60%,transparent);box-shadow:var(--shadow);text-align:left;width:100%;align-items:flex-start}
-.video-row:active{transform:scale(.99)}
-.thumb{position:relative;flex:none;width:118px;aspect-ratio:16/10;border-radius:11px;overflow:hidden;background:var(--soft)}
-.thumb img{width:100%;height:100%;object-fit:cover}
-.thumb .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.68);color:#fff;font-size:10px;padding:2px 5px;border-radius:5px}
-.vmeta{flex:1;min-width:0;padding-top:2px}
-.vmeta h3{font-size:14px;line-height:1.38;margin:0 0 6px;font-weight:650;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.vmeta .author{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.vmeta .author img{width:16px;height:16px;border-radius:50%;object-fit:cover}
-.vmeta .stats{font-size:11px;color:var(--muted);margin-top:6px;display:flex;gap:10px;flex-wrap:wrap}
-.chip{display:inline-flex;align-items:center;gap:4px;padding:3px 8px;border-radius:999px;background:var(--soft);color:var(--muted);font-size:11px}
-.chip.pink{background:rgba(251,114,153,.12);color:var(--pink)}
-.empty{padding:46px 20px;text-align:center;color:var(--muted)}
-.empty .big{width:64px;height:64px;border-radius:20px;background:var(--soft);display:grid;place-items:center;margin:0 auto 14px;color:var(--muted)}
-.empty .big svg{width:30px;height:30px}
-.empty h3{margin:0 0 6px;color:var(--text);font-size:16px}
-.empty p{margin:0;font-size:13px}
-.skeleton{height:92px;border-radius:16px;background:linear-gradient(90deg,var(--soft),color-mix(in srgb,var(--soft) 55%,var(--card)),var(--soft));background-size:200% 100%;animation:shimmer 1.2s infinite}
-@keyframes shimmer{to{background-position:-200% 0}}
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--card) 92%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav-inner{max-width:680px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
+.card{background:var(--card);border:1px solid color-mix(in srgb,var(--line) 72%,transparent);border-radius:var(--radius);box-shadow:var(--shadow)}
+/* 底部导航 */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:50;background:color-mix(in srgb,var(--card) 94%,transparent);backdrop-filter:blur(20px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.nav-inner{max-width:720px;margin:0 auto;display:grid;grid-template-columns:repeat(5,1fr);height:var(--nav-h)}
 .nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:var(--muted);font-size:10px;position:relative}
-.nav button svg{width:22px;height:22px}
 .nav button.active{color:var(--pink)}
-.nav .badge{position:absolute;top:9px;right:calc(50% - 18px);min-width:16px;height:16px;border-radius:9px;background:var(--pink);color:#fff;font-size:9px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--card)}
-.msg-toolbar{display:flex;align-items:center;gap:8px;margin:4px 0 12px}
-.msg-toolbar .status{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
-.dot{width:7px;height:7px;border-radius:50%;background:var(--muted)}
+.nav button svg{width:22px;height:22px}
+.nav .badge{position:absolute;top:9px;right:calc(50% - 19px);min-width:16px;height:16px;border-radius:9px;background:var(--pink);color:#fff;font-size:9px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--card)}
+/* AI 镜像 */
+.mirror-shell{background:var(--mirror);border-radius:22px;border:1px solid var(--line);box-shadow:var(--shadow);overflow:hidden;position:relative}
+.mirror-top{display:flex;align-items:center;gap:10px;padding:12px 12px 8px;background:var(--card);border-bottom:1px solid var(--line);pointer-events:none}
+.m-logo{display:flex;align-items:center;gap:6px;font-weight:800;font-size:15px;letter-spacing:-.4px;color:var(--pink);flex:none}
+.m-logo svg{width:26px;height:22px}
+.m-search{flex:1;display:flex;align-items:center;gap:7px;background:var(--soft);border-radius:11px;padding:8px 10px;font-size:12px;color:var(--muted);min-width:0}
+.m-search span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-avatar{width:28px;height:28px;border-radius:50%;overflow:hidden;background:var(--soft);flex:none;display:grid;place-items:center;font-size:11px;color:var(--muted)}
+.m-avatar img{width:100%;height:100%;object-fit:cover}
+.m-cats{display:flex;gap:6px;padding:8px 12px;overflow-x:auto;background:var(--card);border-bottom:1px solid var(--line);pointer-events:none;scrollbar-width:none}
+.m-cats::-webkit-scrollbar{display:none}
+.m-cat{font-size:11px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.m-cat.on{background:var(--pink);color:#fff}
+.m-body{padding:10px 10px 14px;min-height:360px;max-height:calc(100vh - 300px);overflow-y:auto;scrollbar-width:thin}
+.m-body::-webkit-scrollbar{width:4px}.m-body::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.m-body a,.m-body button,.m-card,.m-video,.m-live,.m-bangumi,.m-msg,.m-user,.m-dyn,.m-player iframe{pointer-events:none!important}
+.m-banner{position:relative;border-radius:16px;overflow:hidden;margin-bottom:12px;background:linear-gradient(120deg,rgba(251,114,153,.18),rgba(0,161,214,.12));padding:18px 16px;display:flex;gap:12px;align-items:center}
+.m-banner .txt{flex:1;min-width:0}
+.m-banner h3{margin:0 0 5px;font-size:15px}
+.m-banner p{margin:0;font-size:11.5px;color:var(--muted);line-height:1.5}
+.m-banner .art{width:86px;flex:none;opacity:.9}
+.m-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.m-card{background:var(--card);border:1px solid var(--line);border-radius:13px;overflow:hidden}
+.m-card .cover{position:relative;aspect-ratio:16/10;background:var(--soft)}
+.m-card .cover img{width:100%;height:100%;object-fit:cover}
+.m-card .cover .dur{position:absolute;right:5px;bottom:5px;background:rgba(0,0,0,.65);color:#fff;font-size:9px;padding:1px 4px;border-radius:4px}
+.m-card .info{padding:8px 9px}
+.m-card .info h4{margin:0 0 5px;font-size:12px;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-weight:650}
+.m-card .info .meta{font-size:10px;color:var(--muted);display:flex;gap:7px;flex-wrap:wrap}
+.m-player{background:#000;border-radius:14px;overflow:hidden;aspect-ratio:16/9;position:relative}
+.m-player iframe{width:100%;height:100%;border:0}
+.m-video-title{font-size:15px;font-weight:720;margin:10px 2px 5px;line-height:1.4}
+.m-stats{display:flex;gap:10px;flex-wrap:wrap;font-size:10.5px;color:var(--muted);margin:0 2px 10px}
+.m-actionbar{display:flex;gap:7px;flex-wrap:wrap;margin:0 2px 12px}
+.m-chip{display:inline-flex;align-items:center;gap:4px;font-size:10.5px;padding:4px 9px;border-radius:999px;background:var(--soft);color:var(--muted)}
+.m-chip.pink{background:rgba(251,114,153,.14);color:var(--pink)}
+.m-chip.green{background:rgba(34,160,107,.12);color:var(--green)}
+.m-comment{display:flex;gap:8px;padding:8px 2px;border-top:1px solid var(--line)}
+.m-comment .av{width:26px;height:26px;border-radius:50%;background:var(--soft);flex:none;display:grid;place-items:center;font-size:10px;color:var(--muted)}
+.m-comment .txt{font-size:11.5px;color:var(--text);line-height:1.45;min-width:0}
+.m-comment .txt b{display:block;font-size:10px;color:var(--muted);font-weight:600;margin-bottom:2px}
+.m-idle{padding:26px 12px;text-align:center}
+.m-idle .art{width:120px;margin:0 auto 12px}
+.m-idle h3{margin:0 0 6px;font-size:16px}
+.m-idle p{margin:0;font-size:12px;color:var(--muted)}
+.m-msg-layout{display:grid;grid-template-columns:94px 1fr;gap:8px;min-height:300px}
+.m-convs{display:flex;flex-direction:column;gap:4px;overflow-y:auto}
+.m-conv{display:flex;flex-direction:column;align-items:center;gap:4px;padding:7px 3px;border-radius:10px;background:var(--card);border:1px solid var(--line);font-size:10px;color:var(--muted);text-align:center}
+.m-conv .av{width:34px;height:34px;border-radius:50%;overflow:hidden;background:var(--soft);display:grid;place-items:center;font-size:12px;color:var(--muted)}
+.m-conv .av img{width:100%;height:100%;object-fit:cover}
+.m-conv.on{border-color:var(--pink);background:rgba(251,114,153,.08)}
+.m-thread{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:9px;overflow-y:auto;max-height:320px;display:flex;flex-direction:column;gap:7px}
+.m-bubble{max-width:84%;font-size:11.5px;padding:7px 9px;border-radius:11px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.m-bubble.them{align-self:flex-start;background:var(--soft);border-bottom-left-radius:3px}
+.m-bubble.me{align-self:flex-end;background:var(--pink);color:#fff;border-bottom-right-radius:3px}
+.m-bubble .who{display:block;font-size:9px;opacity:.7;margin-bottom:2px}
+.m-empty-thread{display:flex;align-items:center;justify-content:center;height:100%;color:var(--muted);font-size:11px;text-align:center;padding:16px}
+.m-live{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.m-live .cover{aspect-ratio:16/9;background:var(--soft);position:relative}
+.m-live .cover img{width:100%;height:100%;object-fit:cover}
+.m-live .badge{position:absolute;left:8px;top:8px;background:var(--pink);color:#fff;font-size:9px;padding:2px 6px;border-radius:5px}
+.m-live .info{padding:10px}
+.m-live h4{margin:0 0 4px;font-size:13px}
+.m-live p{margin:0;font-size:11px;color:var(--muted)}
+.m-bangumi{display:flex;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px}
+.m-bangumi .poster{width:96px;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:var(--soft);flex:none}
+.m-bangumi .poster img{width:100%;height:100%;object-fit:cover}
+.m-bangumi .info{min-width:0}
+.m-bangumi h4{margin:0 0 5px;font-size:13px;line-height:1.35}
+.m-bangumi .score{color:#f2a93b;font-size:12px;font-weight:700}
+.m-bangumi p{margin:5px 0 0;font-size:10.5px;color:var(--muted);line-height:1.45;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.m-user{display:flex;gap:10px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+.m-user .av{width:54px;height:54px;border-radius:50%;overflow:hidden;background:var(--soft);flex:none}
+.m-user .av img{width:100%;height:100%;object-fit:cover}
+.m-user h4{margin:0 0 4px;font-size:14px}
+.m-user p{margin:0;font-size:10.5px;color:var(--muted)}
+.m-ticker{position:absolute;left:10px;right:10px;bottom:8px;background:rgba(24,28,35,.86);color:#fff;border-radius:11px;padding:7px 10px;font-size:10.5px;display:flex;align-items:center;gap:7px;backdrop-filter:blur(8px);pointer-events:none}
+.m-ticker .spark{width:7px;height:7px;border-radius:50%;background:#8ff0b8;box-shadow:0 0 0 3px rgba(143,240,184,.18);flex:none}
+.m-ticker span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.m-readonly{position:absolute;right:10px;top:8px;z-index:2;background:rgba(31,35,41,.55);color:#fff;font-size:9px;padding:3px 7px;border-radius:999px;backdrop-filter:blur(6px);pointer-events:none}
+/* 消息页 */
+.msg-status{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;background:linear-gradient(135deg,rgba(251,114,153,.12),rgba(0,161,214,.08));border:1px solid rgba(251,114,153,.16);border-radius:16px}
+.msg-status .grow{flex:1;min-width:0}
+.msg-status strong{font-size:13px}
+.msg-status p{margin:2px 0 0;font-size:10.5px;color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--muted);flex:none}
 .dot.on{background:var(--green);box-shadow:0 0 0 3px rgba(34,160,107,.15)}
-.switch{position:relative;width:44px;height:26px;border-radius:13px;background:var(--soft);transition:.2s;flex:none;border:1px solid var(--line)}
+.conv-list{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow)}
+.conv{display:flex;align-items:center;gap:11px;padding:12px 14px;border-bottom:1px solid var(--line);width:100%;text-align:left}
+.conv:last-child{border-bottom:0}
+.conv:active{background:var(--soft)}
+.avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;background:var(--soft);flex:none;display:grid;place-items:center;color:var(--muted);font-size:14px}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.conv-main{flex:1;min-width:0}
+.conv-top{display:flex;align-items:center;gap:7px}
+.conv-top strong{font-size:13.5px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.conv-top time{font-size:10px;color:var(--muted);flex:none}
+.conv-snippet{font-size:12px;color:var(--muted);margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.unread{min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:#fff;font-size:9px;display:grid;place-items:center;padding:0 5px}
+/* 播放 */
+.player-shell{background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9;box-shadow:var(--shadow)}
+.player-shell iframe{width:100%;height:100%;border:0}
+.player-info{padding:12px 2px}
+.player-info h2{font-size:16px;margin:0 0 7px;line-height:1.35}
+.player-meta{font-size:11.5px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
+.comment{display:flex;gap:9px;padding:10px 0;border-bottom:1px solid var(--line)}
+.comment:last-child{border-bottom:0}
+.comment .avatar{width:32px;height:32px;font-size:11px}
+.comment .body{flex:1;min-width:0}
+.comment .body strong{font-size:11px;color:var(--muted);font-weight:600}
+.comment .body p{margin:2px 0 0;font-size:13px;line-height:1.45;word-break:break-word}
+/* 记录 */
+.log-head{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;background:linear-gradient(135deg,rgba(251,114,153,.12),rgba(0,161,214,.08));border:1px solid rgba(251,114,153,.18);border-radius:16px}
+.log-head .grow{flex:1;min-width:0}
+.log-head .url{font-size:10.5px;color:var(--muted);word-break:break-all;margin-top:2px}
+.timeline{position:relative;padding-left:24px}
+.timeline:before{content:"";position:absolute;left:8px;top:6px;bottom:6px;width:2px;background:var(--line)}
+.event{position:relative;padding-bottom:13px}
+.event:before{content:"";position:absolute;left:-20px;top:5px;width:9px;height:9px;border-radius:50%;background:var(--card);border:2px solid var(--pink)}
+.event.tool:before{border-color:var(--blue)}.event.player:before{border-color:#f2a93b}
+.event.message:before,.event.auto_reply:before{border-color:var(--green)}
+.event.tool_error:before,.event.auto_reply_error:before{border-color:#e5484d}
+.ev-card{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 12px;box-shadow:var(--shadow)}
+.ev-top{display:flex;align-items:center;gap:8px}
+.ev-top strong{font-size:12.5px;flex:1}
+.ev-top time{font-size:10px;color:var(--muted)}
+.ev-detail{font-size:11.5px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word}
+.filters{display:flex;gap:6px;overflow-x:auto;margin-bottom:10px;scrollbar-width:none}
+.filters::-webkit-scrollbar{display:none}
+.filter{font-size:11px;padding:5px 10px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap}
+.filter.on{background:var(--pink);color:#fff}
+/* 设置 */
+.settings-tabs{display:flex;gap:5px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.settings-tabs::-webkit-scrollbar{display:none}
+.settings-tab{font-size:12px;padding:7px 12px;border-radius:999px;background:var(--soft);color:var(--muted);white-space:nowrap;display:flex;align-items:center;gap:5px}
+.settings-tab.on{background:var(--pink);color:#fff}
+.settings-tab svg{width:14px;height:14px}
+.settings-panel{display:none;animation:fade .2s ease}
+.settings-panel.active{display:block}
+.panel-title{font-size:19px;font-weight:750;margin:2px 2px 4px}
+.panel-desc{font-size:12px;color:var(--muted);margin:0 2px 16px;line-height:1.55}
+.settings-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden;margin-bottom:16px}
+.field{display:flex;align-items:center;gap:12px;padding:13px 15px;border-bottom:1px solid var(--line)}
+.field:last-child{border-bottom:0}
+.field .label{flex:1;min-width:0}
+.field .label b{display:block;font-size:13px;font-weight:620}
+.field .label small{display:block;font-size:10.5px;color:var(--muted);margin-top:2px;line-height:1.4}
+.field input[type=text],.field input[type=password],.field input[type=number],.field select{width:145px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;outline:none;font-size:12.5px;text-align:right;flex:none}
+.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:11px;padding:9px 10px;outline:none;font-size:12.5px;min-height:72px;resize:vertical;margin-top:8px}
+.field.stack{display:block}
+.field.stack .label{margin-bottom:0}
+.field.stack textarea{width:100%}
+.switch{position:relative;width:44px;height:26px;border-radius:13px;background:var(--soft);border:1px solid var(--line);transition:.2s;flex:none}
 .switch:after{content:"";position:absolute;width:20px;height:20px;border-radius:50%;background:#fff;top:2px;left:2px;transition:.2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .switch.on{background:var(--pink);border-color:var(--pink)}
 .switch.on:after{left:20px}
-.conv-list{display:flex;flex-direction:column;gap:2px;background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:var(--shadow);border:1px solid var(--line)}
-.conv{display:flex;gap:12px;padding:13px 14px;align-items:center;text-align:left;width:100%;border-bottom:1px solid var(--line)}
-.conv:last-child{border-bottom:0}
-.conv:active{background:var(--soft)}
-.avatar{width:44px;height:44px;border-radius:50%;overflow:hidden;flex:none;background:var(--soft)}
-.avatar img{width:100%;height:100%;object-fit:cover}
-.conv-main{flex:1;min-width:0}
-.conv-top{display:flex;align-items:center;gap:8px}
-.conv-top strong{font-size:14px;font-weight:700;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.conv-top time{font-size:11px;color:var(--muted);flex:none}
-.conv-snippet{font-size:12.5px;color:var(--muted);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.unread{min-width:18px;height:18px;border-radius:9px;background:var(--pink);color:#fff;font-size:10px;display:grid;place-items:center;padding:0 5px}
-.chat{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;flex-direction:column;max-width:680px;margin:0 auto;transform:translateX(100%);transition:transform .25s ease}
-.chat.open{transform:none}
-.chat-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
-.chat-head .name{font-weight:700;font-size:15px}
-.chat-head .sub{font-size:11px;color:var(--muted)}
-.chat-body{flex:1;overflow-y:auto;padding:16px 14px;display:flex;flex-direction:column;gap:10px}
-.bubble{max-width:78%;padding:9px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
-.bubble.them{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
-.bubble.me{background:var(--pink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
-.bubble time{display:block;font-size:9px;opacity:.65;margin-top:4px}
-.chat-input{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:var(--card);border-top:1px solid var(--line);align-items:flex-end}
-.chat-input textarea{flex:1;resize:none;border:1px solid var(--line);background:var(--bg);border-radius:14px;padding:9px 12px;max-height:110px;outline:none;font-size:14px}
-.chat-input .send{width:42px;height:42px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;flex:none}
-.chat-input .send svg{width:20px;height:20px}
-.chat-tools{display:flex;gap:8px;padding:0 12px 8px;background:var(--card)}
-.small-btn{padding:6px 11px;border-radius:999px;background:var(--soft);font-size:12px;color:var(--text)}
-.small-btn.pink{background:rgba(251,114,153,.12);color:var(--pink)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 18px;border-radius:14px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(251,114,153,.25)}
-.btn:active{transform:scale(.98)}
+.account{display:flex;align-items:center;gap:12px;padding:16px}
+.avatar-lg{width:54px;height:54px;border-radius:17px;overflow:hidden;background:var(--soft);flex:none;display:grid;place-items:center;color:var(--muted);font-size:18px}
+.avatar-lg img{width:100%;height:100%;object-fit:cover}
+.account .grow{flex:1;min-width:0}
+.account .grow strong{display:block;font-size:16px}
+.account .grow span{font-size:11px;color:var(--muted)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;padding:11px 16px;border-radius:13px;background:var(--pink);color:#fff;font-weight:700;font-size:13px;box-shadow:0 6px 16px rgba(251,114,153,.25)}
 .btn.secondary{background:var(--soft);color:var(--text);box-shadow:none}
 .btn.block{width:100%}
-.btn svg{width:18px;height:18px}
-.player-shell{background:#000;border-radius:18px;overflow:hidden;aspect-ratio:16/9;position:relative;box-shadow:var(--shadow)}
-.player-shell iframe{width:100%;height:100%;border:0}
-.player-info{padding:14px 2px}
-.player-info h2{font-size:17px;margin:0 0 8px;line-height:1.35}
-.player-info .meta{font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap}
-.player-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
-.comment{display:flex;gap:10px;padding:11px 0;border-bottom:1px solid var(--line)}
-.comment:last-child{border-bottom:0}
-.comment .avatar{width:32px;height:32px}
-.comment .body{flex:1;min-width:0}
-.comment .body strong{font-size:12px;color:var(--muted);font-weight:600}
-.comment .body p{margin:3px 0 0;font-size:13.5px;line-height:1.45;word-break:break-word}
-.activity-head{display:flex;align-items:center;gap:10px;padding:12px 14px;margin-bottom:12px;background:linear-gradient(135deg,rgba(251,114,153,.12),rgba(0,161,214,.08));border:1px solid rgba(251,114,153,.18);border-radius:16px}
-.activity-head .pulse{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 0 rgba(34,160,107,.4);animation:pulse 1.8s infinite;flex:none}
-@keyframes pulse{70%{box-shadow:0 0 0 9px rgba(34,160,107,0)}100%{box-shadow:0 0 0 0 rgba(34,160,107,0)}}
-.activity-head .url{font-size:11px;color:var(--muted);word-break:break-all;margin-top:2px}
-.timeline{display:flex;flex-direction:column;gap:0;position:relative;padding-left:26px}
-.timeline:before{content:"";position:absolute;left:9px;top:8px;bottom:8px;width:2px;background:var(--line)}
-.event{position:relative;padding:0 0 16px}
-.event:before{content:"";position:absolute;left:-22px;top:5px;width:10px;height:10px;border-radius:50%;background:var(--card);border:2px solid var(--pink)}
-.event.tool:before{border-color:var(--blue)}
-.event.player:before{border-color:#f2a93b}
-.event.message:before{border-color:var(--green)}
-.event.error:before{border-color:#e5484d}
-.event .ev-card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px;box-shadow:var(--shadow)}
-.event .ev-top{display:flex;align-items:center;gap:8px}
-.event .ev-top strong{font-size:13px;font-weight:700;flex:1}
-.event .ev-top time{font-size:10px;color:var(--muted)}
-.event .ev-detail{font-size:12.5px;color:var(--muted);margin-top:5px;word-break:break-word;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
-.event .ev-link{display:inline-flex;align-items:center;gap:4px;font-size:11px;color:var(--pink);margin-top:7px}
-.settings-group{margin-bottom:18px}
-.settings-group h3{font-size:13px;color:var(--muted);font-weight:650;margin:0 0 8px 4px;letter-spacing:.2px}
-.settings-card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);overflow:hidden}
-.field{display:flex;align-items:center;gap:12px;padding:13px 14px;border-bottom:1px solid var(--line)}
-.field:last-child{border-bottom:0}
-.field label{flex:1;font-size:13.5px}
-.field .desc{font-size:11px;color:var(--muted);margin-top:2px}
-.field input[type=text],.field input[type=password],.field input[type=number],.field select{width:150px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 10px;outline:none;font-size:13px;text-align:right}
-.field textarea{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 10px;outline:none;font-size:13px;min-height:64px;resize:vertical}
-.field.stack{display:block}
-.field.stack label{display:block;margin-bottom:7px}
-.status-line{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--muted)}
-.avatar-lg{width:52px;height:52px;border-radius:16px;overflow:hidden;background:var(--soft)}
-.avatar-lg img{width:100%;height:100%;object-fit:cover}
-.account{display:flex;align-items:center;gap:12px;padding:14px}
-.account .info{flex:1}
-.account .info strong{display:block;font-size:16px}
-.account .info span{font-size:12px;color:var(--muted)}
-.modal{position:fixed;inset:0;z-index:80;background:rgba(12,15,20,.55);display:none;align-items:flex-end;justify-content:center;padding:0}
-.modal.open{display:flex}
-.modal-card{background:var(--card);width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:90vh;overflow:auto;animation:up .25s ease}
-@keyframes up{from{transform:translateY(30px);opacity:.6}to{transform:none;opacity:1}}
-.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
-.modal-head h3{margin:0;font-size:16px}
-.qr-box{width:240px;height:240px;margin:14px auto;background:#fff;border-radius:16px;padding:10px;display:grid;place-items:center}
-.qr-box svg{width:100%;height:100%}
-.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#1f2329;color:#fff;font-size:13px;padding:10px 16px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:86vw;text-align:center}
+.btn.small{padding:7px 12px;font-size:12px;border-radius:10px;box-shadow:none}
+.btn svg{width:16px;height:16px}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.notice{font-size:11px;color:var(--muted);line-height:1.55;padding:11px 13px;background:var(--soft);border-radius:12px;margin:10px 0 0}
+.setting-save{margin-top:4px}
+.settings-footer{text-align:center;font-size:10.5px;color:var(--muted);padding:14px 0 24px}
+.mcp-url{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11px;background:var(--soft);border-radius:10px;padding:10px;word-break:break-all;line-height:1.5}
+/* 通用 */
+.searchbar{display:flex;align-items:center;gap:9px;background:var(--card);border:1px solid var(--line);border-radius:15px;padding:10px 13px;box-shadow:var(--shadow);margin:18px 0 14px}
+.searchbar input{flex:1;border:0;outline:0;background:transparent;font-size:14px}
+.empty{padding:38px 18px;text-align:center;color:var(--muted)}
+.empty .art{width:76px;margin:0 auto 12px;opacity:.8}
+.empty h3{margin:0 0 5px;color:var(--text);font-size:15px}
+.empty p{margin:0;font-size:12px;line-height:1.5}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom));transform:translate(-50%,12px);background:#1f2329;color:#fff;font-size:12.5px;padding:9px 15px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:120;max-width:86vw;text-align:center}
 .toast.show{opacity:1;transform:translate(-50%,0)}
-.copy{font-size:11px;color:var(--pink);background:rgba(251,114,153,.1);padding:5px 9px;border-radius:8px;flex:none}
-.pill-row{display:flex;gap:6px;flex-wrap:wrap}
-.muted{color:var(--muted)}
-.small{font-size:11px}
-.notice{font-size:11.5px;color:var(--muted);line-height:1.5;padding:12px 14px;background:var(--soft);border-radius:12px;margin-top:10px}
+.modal{position:fixed;inset:0;z-index:100;background:rgba(12,15,20,.55);display:none;align-items:flex-end;justify-content:center}
+.modal.open{display:flex}
+.modal-card{background:var(--card);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto;animation:up .24s ease}
+@keyframes up{from{transform:translateY(28px);opacity:.6}to{transform:none;opacity:1}}
+.modal-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.modal-head h3{margin:0;font-size:16px}
+.qr-box{width:236px;height:236px;margin:12px auto;background:#fff;border-radius:16px;padding:10px;display:grid;place-items:center}
+.qr-box svg{width:100%;height:100%}
+.copy-chip{font-size:10.5px;color:var(--pink);background:rgba(251,114,153,.1);padding:5px 9px;border-radius:8px}
+.thread-drawer{position:fixed;inset:0;z-index:90;background:var(--bg);max-width:720px;margin:0 auto;display:flex;flex-direction:column;transform:translateX(100%);transition:transform .24s ease}
+.thread-drawer.open{transform:none}
+.thread-head{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border-bottom:1px solid var(--line)}
+.thread-head .grow{flex:1;min-width:0}
+.thread-head strong{display:block;font-size:14px}
+.thread-head span{font-size:10.5px;color:var(--muted)}
+.thread-body{flex:1;overflow-y:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bubble{max-width:82%;padding:9px 12px;border-radius:14px;font-size:13.5px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.bubble.them{background:var(--card);border:1px solid var(--line);align-self:flex-start;border-bottom-left-radius:4px}
+.bubble.me{background:var(--pink);color:#fff;align-self:flex-end;border-bottom-right-radius:4px}
+.bubble time{display:block;font-size:9px;opacity:.6;margin-top:3px}
 </style>
 </head>
 <body>
+<svg style="display:none" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-tv" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="13" rx="3"/><path d="M8 3l4 4 4-4"/><path d="m10 11 4 2.5-4 2.5z"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-robot" viewBox="0 0 24 24"><rect x="4" y="7" width="16" height="12" rx="4"/><path d="M12 3v4M8 12h.01M16 12h.01M9 16h6"/></symbol>
+  <symbol id="i-msg" viewBox="0 0 24 24"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></symbol>
+  <symbol id="i-log" viewBox="0 0 24 24"><path d="M4 6h16M4 12h10M4 18h7"/><path d="m17 14 4 3-4 3z"/></symbol>
+  <symbol id="i-settings" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.36.55.7 1 .9.34.15.72.23 1.1.23H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.87z"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+  <symbol id="i-heart" viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1.1 1L12 21l7.7-7.6 1.1-1a5.5 5.5 0 0 0 0-7.8z"/></symbol>
+  <symbol id="i-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 8h6M9 12h6M12 8v8"/></symbol>
+  <symbol id="i-star" viewBox="0 0 24 24"><path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/></symbol>
+  <symbol id="i-live" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M8 3l4 3 4-3"/><circle cx="12" cy="12.5" r="2.5"/></symbol>
+  <symbol id="i-bangumi" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 4v16M16 4v16M4 9h4M16 9h4"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 13 4 4L19 7"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="12" r="4"/><path d="M12 12h9M18 12v3M15 12v2"/></symbol>
+  <symbol id="i-wifi" viewBox="0 0 24 24"><path d="M2 8.5a15 15 0 0 1 20 0M5 12a10 10 0 0 1 14 0M8.5 15.5a5 5 0 0 1 7 0"/><circle cx="12" cy="19" r="1"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3 4 6v6c0 5 3.4 7.8 8 9 4.6-1.2 8-4 8-9V6z"/><path d="m9 12 2 2 4-4"/></symbol>
+  <symbol id="i-brain" viewBox="0 0 24 24"><path d="M9 4a3 3 0 0 0-3 3 3 3 0 0 0-1 5.8V15a3 3 0 0 0 3 3h1v2M15 4a3 3 0 0 1 3 3 3 3 0 0 1 1 5.8V15a3 3 0 0 1-3 3h-1v2M9 9h6M12 9v6"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M7 7l1 13h8l1-13"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-chev" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 3 1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.8 2.2L22 19l-2.2.8L19 22l-.8-2.2L16 19l2.2-.8z"/></symbol>
+</svg>
+
 <div class="app" id="app">
   <header class="topbar" id="topbar">
-    <div class="brand">B</div>
+    <div class="brand"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="14" rx="4"/><path d="M8 3l4 3.5L16 3"/><path d="m10.5 10.5 4.5 3-4.5 3z" fill="#fff" stroke="none"/></svg></div>
     <div>
-      <h1 id="topTitle">Bili AI</h1>
-      <div class="sub" id="topSub">你的 B 站智能助理</div>
+      <h1 id="topTitle">AI 操作</h1>
+      <div class="sub"><span class="live-dot"></span><span id="topSub">只读镜像 · 等待 AI 操作</span></div>
     </div>
     <div class="top-actions">
-      <button class="icon-btn" onclick="refreshAll()" title="刷新">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
-      </button>
-      <button class="icon-btn" onclick="switchTab('settings')" title="设置">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.36.55.7 1 .9.34.15.72.23 1.1.23H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.87z"/></svg>
-      </button>
+      <button class="icon-btn" onclick="refreshAll()" title="刷新"><svg class="ico"><use href="#i-refresh"/></svg></button>
+      <button class="icon-btn" onclick="switchTab('settings')" title="设置"><svg class="ico"><use href="#i-settings"/></svg></button>
     </div>
   </header>
 
   <main>
-    <section class="page active" id="page-home">
-      <div class="searchbar">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.2-3.2"/></svg>
-        <input id="searchInput" placeholder="搜索视频、UP 主、番剧" onkeydown="if(event.key==='Enter')doSearch()">
+    <!-- AI 操作镜像 -->
+    <section class="page active" id="page-ai">
+      <div class="mirror-shell">
+        <div class="m-readonly">只读 · AI 操作中</div>
+        <div class="mirror-top">
+          <div class="m-logo"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2.5" y="6" width="19" height="14" rx="4"/><path d="M7 3l5 3.5L17 3"/></svg><span>bilibili</span></div>
+          <div class="m-search"><svg class="ico" style="width:14px;height:14px"><use href="#i-search"/></svg><span id="mQuery">搜索</span></div>
+          <div class="m-avatar" id="mAvatar">B</div>
+        </div>
+        <div class="m-cats" id="mCats">
+          <span class="m-cat on">推荐</span><span class="m-cat">动画</span><span class="m-cat">游戏</span><span class="m-cat">知识</span><span class="m-cat">音乐</span><span class="m-cat">影视</span><span class="m-cat">生活</span><span class="m-cat">科技</span>
+        </div>
+        <div class="m-body" id="mBody"></div>
+        <div class="m-ticker"><span class="spark"></span><span id="mTicker">等待 AI 调用 MCP 工具…</span></div>
       </div>
-      <div class="section-head"><h2 id="feedTitle">推荐</h2><span class="hint" id="feedHint">为你挑选</span></div>
-      <div class="video-list" id="feedList">
-        <div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>
-      </div>
+      <div class="section-head"><h2>最近操作</h2><button class="copy-chip" onclick="switchTab('record')">查看全部</button></div>
+      <div id="aiRecent"></div>
     </section>
 
+    <!-- 消息（只读） -->
     <section class="page" id="page-messages">
-      <div class="msg-toolbar">
-        <div class="status"><span class="dot" id="autoDot"></span><span id="autoText">自动回复检查中</span></div>
-        <div style="flex:1"></div>
-        <button class="small-btn" onclick="toggleAutoReply()" id="autoBtn">开关</button>
+      <div class="msg-status">
+        <span class="dot" id="autoDot"></span>
+        <div class="grow"><strong id="autoTitle">自动回复未开启</strong><p id="autoDesc">AI 会根据白名单和关键词选择性回复</p></div>
+        <button class="copy-chip" onclick="switchTab('settings');showSettings('reply')">管理</button>
       </div>
+      <div class="section-head"><h2>私信</h2><span class="hint">只读 · AI 代管</span></div>
       <div id="convList" class="conv-list"></div>
       <div id="msgEmpty" class="empty hidden">
-        <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg></div>
-        <h3>还没有私信</h3><p>登录后，AI 可以在这里帮你筛选和回复</p>
+        <svg class="art"><use href="#i-msg"/></svg>
+        <h3>还没有私信</h3><p>登录后，AI 可以在这里筛选和回复</p>
+        <div style="margin-top:14px"><button class="btn" onclick="switchTab('settings');showSettings('account')">去登录</button></div>
       </div>
     </section>
 
+    <!-- 播放 -->
     <section class="page" id="page-player">
       <div id="playerEmpty" class="empty">
-        <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 5v14l11-7z"/></svg></div>
-        <h3>还没有正在播放的视频</h3><p>在首页点一个视频，或让 AI 帮你打开</p>
-        <div style="display:flex;gap:8px;justify-content:center;margin-top:16px">
-          <button class="btn secondary" onclick="switchTab('home')">去首页</button>
-        </div>
+        <svg class="art"><use href="#i-play"/></svg>
+        <h3>还没有正在播放的视频</h3><p>AI 打开视频时会同步到这里</p>
       </div>
       <div id="playerContent" class="hidden">
         <div class="player-shell"><iframe id="playerFrame" allowfullscreen scrolling="no" allow="autoplay; fullscreen; picture-in-picture"></iframe></div>
         <div class="player-info">
           <h2 id="playerTitle">—</h2>
-          <div class="meta" id="playerMeta"></div>
-          <div class="player-actions">
-            <button class="small-btn pink" onclick="openInBrowser()">在 B 站打开</button>
-            <button class="small-btn" onclick="loadComments()">刷新评论</button>
+          <div class="player-meta" id="playerMeta"></div>
+          <div class="row-actions" style="margin-top:11px">
+            <button class="btn secondary small" onclick="openInBrowser()">在 B 站打开</button>
+            <button class="btn secondary small" onclick="loadComments()">刷新评论</button>
           </div>
         </div>
         <div class="section-head"><h2>评论</h2><span class="hint">热门</span></div>
-        <div class="card" style="padding:4px 14px" id="commentList"></div>
+        <div class="card" style="padding:2px 13px" id="commentList"></div>
       </div>
     </section>
 
-    <section class="page" id="page-activity">
-      <div class="activity-head">
-        <span class="pulse"></span>
-        <div style="flex:1;min-width:0">
-          <div style="font-size:13px;font-weight:700">AI 正在操作</div>
-          <div class="url" id="mcpUrl">MCP 地址加载中…</div>
-        </div>
-        <button class="copy" onclick="copyMcp()">复制</button>
+    <!-- 记录 -->
+    <section class="page" id="page-record">
+      <div class="log-head">
+        <svg class="ico" style="color:var(--pink)"><use href="#i-log"/></svg>
+        <div class="grow"><strong style="font-size:13px">AI 操作日志</strong><div class="url" id="mcpUrl">MCP 地址加载中…</div></div>
+        <button class="copy-chip" onclick="copyMcp()">复制</button>
+      </div>
+      <div class="filters" id="logFilters">
+        <span class="filter on" data-f="all" onclick="setLogFilter('all')">全部</span>
+        <span class="filter" data-f="tool" onclick="setLogFilter('tool')">工具</span>
+        <span class="filter" data-f="player" onclick="setLogFilter('player')">播放</span>
+        <span class="filter" data-f="message" onclick="setLogFilter('message')">消息</span>
+        <span class="filter" data-f="error" onclick="setLogFilter('error')">错误</span>
       </div>
       <div class="timeline" id="activityList"></div>
       <div id="activityEmpty" class="empty hidden">
-        <div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 8v4l3 2"/><circle cx="12" cy="12" r="9"/></svg></div>
-        <h3>还没有操作记录</h3><p>AI 调用工具、打开视频、回复私信都会显示在这里</p>
+        <svg class="art"><use href="#i-log"/></svg><h3>还没有操作记录</h3><p>AI 调用工具、打开视频、回复私信都会显示在这里</p>
       </div>
     </section>
 
+    <!-- 设置 -->
     <section class="page" id="page-settings">
-      <div class="settings-group">
-        <h3>账号</h3>
+      <div class="settings-tabs">
+        <span class="settings-tab on" data-s="account" onclick="showSettings('account')"><svg class="ico"><use href="#i-user"/></svg>账号</span>
+        <span class="settings-tab" data-s="ai" onclick="showSettings('ai')"><svg class="ico"><use href="#i-spark"/></svg>AI 接口</span>
+        <span class="settings-tab" data-s="reply" onclick="showSettings('reply')"><svg class="ico"><use href="#i-brain"/></svg>自动回复</span>
+        <span class="settings-tab" data-s="mcp" onclick="showSettings('mcp')"><svg class="ico"><use href="#i-wifi"/></svg>MCP</span>
+        <span class="settings-tab" data-s="about" onclick="showSettings('about')"><svg class="ico"><use href="#i-shield"/></svg>外观</span>
+      </div>
+
+      <div class="settings-panel active" id="set-account">
+        <div class="panel-title">账号</div>
+        <p class="panel-desc">登录后 AI 才能读取私信、收藏和观看历史。Cookie 只保存在本机。</p>
         <div class="settings-card">
           <div class="account">
-            <div class="avatar-lg" id="meAvatar"><div style="width:100%;height:100%;display:grid;place-items:center;color:var(--muted)">B</div></div>
-            <div class="info"><strong id="meName">未登录</strong><span id="meDesc">扫码或导入 Cookie 后可用私信与账号功能</span></div>
-            <button class="small-btn pink" onclick="showQr()">扫码登录</button>
+            <div class="avatar-lg" id="meAvatar">B</div>
+            <div class="grow"><strong id="meName">未登录</strong><span id="meDesc">扫码或导入 Cookie</span></div>
+            <button class="btn small" onclick="showQr()">扫码登录</button>
           </div>
-          <div class="field stack">
-            <label>导入 Cookie（SESSDATA; bili_jct; DedeUserID）</label>
-            <textarea id="cookieInput" placeholder="SESSDATA=...; bili_jct=...; DedeUserID=..."></textarea>
-            <div style="display:flex;gap:8px;margin-top:8px">
-              <button class="small-btn" onclick="importCookie()">导入</button>
-              <button class="small-btn" onclick="logout()">退出登录</button>
-            </div>
+          <div class="field"><div class="label"><b>写操作</b><small>私信发送、点赞、评论等</small></div><div class="switch" id="swWrite" onclick="toggleWriteSwitch()"></div></div>
+        </div>
+        <div class="settings-card">
+          <div class="field stack"><div class="label"><b>导入 Cookie</b><small>SESSDATA; bili_jct; DedeUserID</small></div><textarea id="cookieInput" placeholder="SESSDATA=...; bili_jct=...; DedeUserID=..."></textarea></div>
+          <div class="field"><div class="label"><b>登录状态</b><small>导入后立即校验</small></div><button class="btn secondary small" onclick="importCookie()">导入</button></div>
+          <div class="field"><div class="label"><b>退出登录</b><small>清除本机 Cookie</small></div><button class="btn secondary small" onclick="logout()">退出</button></div>
+        </div>
+        <button class="btn block setting-save" onclick="saveAccount()">保存账号设置</button>
+      </div>
+
+      <div class="settings-panel" id="set-ai">
+        <div class="panel-title">AI 接口</div>
+        <p class="panel-desc">支持 OpenAI、DeepSeek、通义千问、Ollama 等兼容 /chat/completions 的服务。</p>
+        <div class="settings-card">
+          <div class="field"><div class="label"><b>Base URL</b><small>例如 https://api.openai.com/v1</small></div><input type="text" id="setBaseUrl" placeholder="https://api.openai.com/v1"></div>
+          <div class="field"><div class="label"><b>模型</b><small>用于生成私信回复</small></div><input type="text" id="setModel" placeholder="gpt-4o-mini"></div>
+          <div class="field"><div class="label"><b>API Key</b><small id="keyHint">留空不修改</small></div><input type="password" id="setApiKey" placeholder="sk-..."></div>
+          <div class="field"><div class="label"><b>温度</b><small>0 更稳定，1 更发散</small></div><input type="number" id="setTemperature" min="0" max="2" step="0.1"></div>
+          <div class="field stack"><div class="label"><b>系统提示词</b><small>定义 AI 的回复风格和边界</small></div><textarea id="setSystemPrompt"></textarea></div>
+        </div>
+        <div class="row-actions"><button class="btn secondary" onclick="testAI()">测试连接</button><button class="btn" onclick="saveAI()">保存 AI 设置</button></div>
+        <div class="notice" id="aiTestResult">API Key 只保存在本机应用私有目录。</div>
+      </div>
+
+      <div class="settings-panel" id="set-reply">
+        <div class="panel-title">自动回复</div>
+        <p class="panel-desc">默认关闭。只有白名单用户或命中关键词的私信才会自动回复，避免打扰和风控。</p>
+        <div class="settings-card">
+          <div class="field"><div class="label"><b>开启自动回复</b><small>后台轮询新私信</small></div><div class="switch" id="swAuto" onclick="toggleAutoSwitch()"></div></div>
+          <div class="field"><div class="label"><b>白名单 MID</b><small>逗号分隔，命中后优先回复</small></div><input type="text" id="setWhitelist" placeholder="123456, 7890"></div>
+          <div class="field"><div class="label"><b>触发关键词</b><small>逗号分隔</small></div><input type="text" id="setKeywords" placeholder="合作, 约稿, 你好"></div>
+          <div class="field"><div class="label"><b>同一人冷却</b><small>单位秒</small></div><input type="number" id="setCooldown" min="60" step="60"></div>
+          <div class="field"><div class="label"><b>每小时上限</b><small>建议不超过 30</small></div><input type="number" id="setMaxHour" min="1"></div>
+          <div class="field"><div class="label"><b>回复签名</b><small>留空不附加</small></div><input type="text" id="setSignature" placeholder="（AI 自动回复）"></div>
+          <div class="field"><div class="label"><b>多轮记忆</b><small>记住之前的对话内容</small></div><div class="switch" id="swMemory" onclick="toggleMemorySwitch()"></div></div>
+          <div class="field"><div class="label"><b>记忆轮数</b><small>保留最近多少轮</small></div><input type="number" id="setMemoryTurns" min="1" max="30"></div>
+        </div>
+        <div class="row-actions"><button class="btn secondary" onclick="startAutoReply()">立即检查</button><button class="btn" onclick="saveReply()">保存回复设置</button></div>
+        <div class="notice" id="replyStatus">自动回复状态加载中…</div>
+      </div>
+
+      <div class="settings-panel" id="set-mcp">
+        <div class="panel-title">MCP 服务</div>
+        <p class="panel-desc">应用内置 MCP 服务。局域网内其他 AI 应用可以用下面的地址和 Token 连接。</p>
+        <div class="settings-card">
+          <div class="field stack"><div class="label"><b>MCP 地址</b><small>复制到支持 MCP 的应用</small></div><div class="mcp-url" id="mcpLanUrl">加载中…</div></div>
+          <div class="field"><div class="label"><b>访问 Token</b><small>Bearer Token</small></div><input type="text" id="setMcpToken" placeholder="自动生成"></div>
+          <div class="field"><div class="label"><b>端口</b><small>1024-65535</small></div><input type="number" id="setMcpPort" min="1024" max="65535"></div>
+          <div class="field"><div class="label"><b>允许局域网</b><small>关闭后仅本机可用</small></div><div class="switch" id="swLan" onclick="toggleLanSwitch()"></div></div>
+        </div>
+        <div class="row-actions"><button class="btn secondary" onclick="copyMcp()">复制地址+Token</button><button class="btn secondary" onclick="restartServer()">重启服务</button><button class="btn" onclick="saveMcp()">保存 MCP 设置</button></div>
+        <div class="notice">修改端口或 Token 后需要重启应用内服务。重启后页面会自动刷新。</div>
+        <div class="notice" id="mcpToolCount">MCP 工具数量加载中…</div>
+      </div>
+
+      <div class="settings-panel" id="set-about">
+        <div class="panel-title">外观与关于</div>
+        <p class="panel-desc">Bili AI 把 B 站账号、私信自动回复和 MCP 服务装进一台手机。</p>
+        <div class="settings-card">
+          <div class="field"><div class="label"><b>主题</b><small>跟随系统 / 浅色 / 深色</small></div>
+            <select id="setTheme" onchange="applyTheme(this.value)"><option value="auto">跟随系统</option><option value="light">浅色</option><option value="dark">深色</option></select>
           </div>
+          <div class="field"><div class="label"><b>版本</b><small>Android APK</small></div><span id="version" style="font-size:12px;color:var(--muted)">v0.4.0</span></div>
+          <div class="field"><div class="label"><b>模型记忆</b><small>多轮私信上下文保存在本机</small></div><svg class="ico" style="color:var(--green)"><use href="#i-check"/></svg></div>
         </div>
+        <div class="notice">自动回复存在账号被限制的风险。建议只对自己的账号使用，保持低频并配置白名单。</div>
+        <div class="settings-footer">Bili AI · 所有 Cookie 与 Key 仅保存在本机</div>
       </div>
-
-      <div class="settings-group">
-        <h3>AI 自动回复</h3>
-        <div class="settings-card">
-          <div class="field"><label>开启自动回复<div class="desc">仅对白名单或命中关键词的私信生效</div></label><div class="switch" id="swAuto" onclick="toggleAutoSwitch()"></div></div>
-          <div class="field"><label>白名单 MID<div class="desc">逗号分隔，命中后优先回复</div></label><input type="text" id="setWhitelist" placeholder="123456, 7890"></div>
-          <div class="field"><label>触发关键词<div class="desc">逗号分隔，例如：合作, 约稿, 你好</div></label><input type="text" id="setKeywords" placeholder="合作, 约稿"></div>
-          <div class="field"><label>同一人冷却（秒）</label><input type="number" id="setCooldown" min="60" step="60"></div>
-          <div class="field"><label>每小时上限</label><input type="number" id="setMaxHour" min="1"></div>
-          <div class="field"><label>回复签名<div class="desc">留空则不附加</div></label><input type="text" id="setSignature" placeholder="（AI 自动回复）"></div>
-          <div class="field stack"><label>系统提示词</label><textarea id="setSystemPrompt" placeholder="AI 回复风格"></textarea></div>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <h3>OpenAI 兼容接口</h3>
-        <div class="settings-card">
-          <div class="field"><label>Base URL</label><input type="text" id="setBaseUrl" placeholder="https://api.openai.com/v1"></div>
-          <div class="field"><label>模型</label><input type="text" id="setModel" placeholder="gpt-4o-mini"></div>
-          <div class="field"><label>API Key</label><input type="password" id="setApiKey" placeholder="sk-..."></div>
-          <div class="field"><label>温度</label><input type="number" id="setTemperature" min="0" max="2" step="0.1"></div>
-          <div class="notice">支持 OpenAI、DeepSeek、通义千问、Ollama 等兼容 /chat/completions 的服务。Key 只保存在本机。</div>
-        </div>
-      </div>
-
-      <div class="settings-group">
-        <h3>MCP 服务</h3>
-        <div class="settings-card">
-          <div class="field"><label>局域网地址</label><button class="copy" onclick="copyMcp()">复制 MCP 地址</button></div>
-          <div class="field stack"><label>其他应用连接地址</label><input type="text" id="mcpLanUrl" readonly style="width:100%;text-align:left"></div>
-          <div class="field"><label>访问 Token</label><input type="text" id="setMcpToken" placeholder="自动生成"></div>
-          <div class="field"><label>端口</label><input type="number" id="setMcpPort" min="1024" max="65535"></div>
-          <div class="field"><label>允许局域网访问</label><div class="switch" id="swLan" onclick="toggleLanSwitch()"></div></div>
-          <div class="field"><label>开启写操作<div class="desc">私信发送、点赞等</div></label><div class="switch" id="swWrite" onclick="toggleWriteSwitch()"></div></div>
-          <div class="field"><label>应用内服务<div class="desc">修改端口或 Token 后需重启</div></label><button class="small-btn" onclick="restartServer()">重启服务</button></div>
-          <div class="notice">把上面的地址和 Token 填到支持 MCP 的应用里，即可让外部 AI 操作这台手机上的 B 站助手。修改端口后需要重启应用内服务。</div>
-        </div>
-      </div>
-
-      <button class="btn block" onclick="saveSettings()">保存设置</button>
-      <div class="notice" style="background:transparent;text-align:center;padding-bottom:20px">Bili AI <span id="version">v0.3.0</span> · 所有 Cookie 与 Key 仅保存在本机</div>
     </section>
   </main>
 
   <nav class="nav">
     <div class="nav-inner">
-      <button class="active" data-tab="home" onclick="switchTab('home')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg><span>首页</span>
-      </button>
-      <button data-tab="messages" onclick="switchTab('messages')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg><span>消息</span><span class="badge hidden" id="navUnread">0</span>
-      </button>
-      <button data-tab="player" onclick="switchTab('player')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg><span>播放</span>
-      </button>
-      <button data-tab="activity" onclick="switchTab('activity')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h4l2.5-6 5 12L17 12h4"/></svg><span>活动</span>
-      </button>
-      <button data-tab="settings" onclick="switchTab('settings')">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06A1.7 1.7 0 0 0 15 19.4a1.7 1.7 0 0 0-1 .6 1.7 1.7 0 0 0-.4 1.1V21a2 2 0 1 1-4 0v-.09a1.7 1.7 0 0 0-1.1-1.55 1.7 1.7 0 0 0-1.88.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 4.6 15a1.7 1.7 0 0 0-.6-1 1.7 1.7 0 0 0-1.1-.4H3a2 2 0 1 1 0-4h.09a1.7 1.7 0 0 0 1.55-1.1 1.7 1.7 0 0 0-.34-1.88l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.7 1.7 0 0 0 9 4.6a1.7 1.7 0 0 0 1-.6 1.7 1.7 0 0 0 .4-1.1V3a2 2 0 1 1 4 0v.09a1.7 1.7 0 0 0 1 1.55 1.7 1.7 0 0 0 1.88-.34l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.7 1.7 0 0 0 19.4 9c.2.36.55.7 1 .9.34.15.72.23 1.1.23H21a2 2 0 1 1 0 4h-.09a1.7 1.7 0 0 0-1.51.87z"/></svg><span>设置</span>
-      </button>
+      <button class="active" data-tab="ai" onclick="switchTab('ai')"><svg class="ico"><use href="#i-robot"/></svg><span>AI 操作</span></button>
+      <button data-tab="messages" onclick="switchTab('messages')"><svg class="ico"><use href="#i-msg"/></svg><span>消息</span><span class="badge hidden" id="navUnread">0</span></button>
+      <button data-tab="player" onclick="switchTab('player')"><svg class="ico"><use href="#i-play"/></svg><span>播放</span></button>
+      <button data-tab="record" onclick="switchTab('record')"><svg class="ico"><use href="#i-log"/></svg><span>记录</span></button>
+      <button data-tab="settings" onclick="switchTab('settings')"><svg class="ico"><use href="#i-settings"/></svg><span>设置</span></button>
     </div>
   </nav>
 </div>
 
-<div class="chat" id="chatPanel">
-  <div class="chat-head">
-    <button class="icon-btn" onclick="closeChat()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
-    </button>
-    <div class="avatar" id="chatAvatar"></div>
-    <div style="flex:1;min-width:0">
-      <div class="name" id="chatName">—</div>
-      <div class="sub" id="chatSub">AI 可代拟回复</div>
-    </div>
+<div class="thread-drawer" id="threadDrawer">
+  <div class="thread-head">
+    <button class="icon-btn" onclick="closeThread()"><svg class="ico"><use href="#i-chev"/></svg></button>
+    <div class="grow"><strong id="threadName">—</strong><span>只读 · AI 代管回复</span></div>
   </div>
-  <div class="chat-body" id="chatBody"></div>
-  <div class="chat-tools">
-    <button class="small-btn pink" onclick="suggestReply()">AI 建议</button>
-    <button class="small-btn" onclick="loadChat()">刷新</button>
-  </div>
-  <div class="chat-input">
-    <textarea id="chatInput" rows="1" placeholder="输入私信…" oninput="this.style.height='auto';this.style.height=this.scrollHeight+'px'"></textarea>
-    <button class="send" onclick="sendChat()">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>
-    </button>
-  </div>
+  <div class="thread-body" id="threadBody"></div>
 </div>
 
 <div class="modal" id="qrModal">
   <div class="modal-card">
-    <div class="modal-head"><h3>扫码登录 B 站</h3><button class="icon-btn" onclick="closeQr()">×</button></div>
+    <div class="modal-head"><h3>扫码登录 B 站</h3><button class="icon-btn" onclick="closeQr()"><svg class="ico"><use href="#i-close"/></svg></button></div>
     <div class="qr-box" id="qrBox"></div>
-    <div class="status-line" style="justify-content:center"><span class="dot" id="qrDot"></span><span id="qrStatus">正在生成二维码…</span></div>
+    <div style="display:flex;align-items:center;justify-content:center;gap:6px;font-size:12px;color:var(--muted)"><span class="dot" id="qrDot"></span><span id="qrStatus">正在生成二维码…</span></div>
     <div class="notice">用 B 站手机客户端扫码，确认后自动完成登录。二维码约 3 分钟有效。</div>
   </div>
 </div>
@@ -378,490 +495,414 @@ button{cursor:pointer;border:0;background:none}
 <div class="toast" id="toast"></div>
 
 <script>
-const S = {
-  boot: null, tab: 'home', feed: [], sessions: [], currentTalker: null,
-  chatMessages: [], currentVideo: null, activity: [], qrKey: '', qrTimer: null,
-  settings: {}, autoOn: false, lanOn: true, writeOn: false, loadingFeed: false,
-  eventSource: null
-};
-
-function $(id){ return document.getElementById(id); }
-function esc(v){ return String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
-function img(url){ return url ? String(url).replace(/^http:\/\//, 'https://') : ''; }
-function fmtNum(n){ n = Number(n || 0); if (n >= 1e8) return (n/1e8).toFixed(1)+'亿'; if (n >= 1e4) return (n/1e4).toFixed(1)+'万'; return String(n); }
-function toast(text){ const el = $('toast'); el.textContent = text; el.classList.add('show'); clearTimeout(el._t); el._t = setTimeout(()=>el.classList.remove('show'), 2400); }
-
-async function api(path, options={}){
-  const res = await fetch(path, { headers: {'Content-Type':'application/json'}, ...options });
-  const data = await res.json().catch(()=>({}));
-  if (!res.ok) throw new Error(data.error || ('HTTP ' + res.status));
-  return data;
+const S={boot:null,tab:'ai',mirror:{view:'idle'},activity:[],sessions:[],thread:null,messages:[],currentVideo:null,settings:{},autoOn:false,memOn:true,lanOn:true,writeOn:false,logFilter:'all',qrKey:'',qrTimer:null,events:null,theme:localStorage.getItem('bili-theme')||'auto'};
+const $=id=>document.getElementById(id);
+const esc=v=>String(v==null?'':v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function img(url){
+  if(!url) return '';
+  const raw=String(url);
+  if(raw.startsWith('/api/image')) return raw;
+  if(/^https?:\/\//i.test(raw) && /(hdslb|bilibili|bilivideo|biliimg|biliapi)\./.test(raw)){
+    return '/api/image?url='+encodeURIComponent(raw.replace(/^http:\/\//i,'https://'));
+  }
+  return raw;
 }
+function fmtNum(n){n=Number(n||0);if(n>=1e8)return (n/1e8).toFixed(1)+'亿';if(n>=1e4)return (n/1e4).toFixed(1)+'万';return String(n)}
+function toast(t){const e=$('toast');e.textContent=t;e.classList.add('show');clearTimeout(e._t);e._t=setTimeout(()=>e.classList.remove('show'),2400)}
+async function api(p,o={}){const r=await fetch(p,{headers:{'Content-Type':'application/json'},...o});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.error||('HTTP '+r.status));return d}
+
+function applyTheme(v){
+  S.theme=v; localStorage.setItem('bili-theme',v);
+  if(v==='auto') document.documentElement.removeAttribute('data-theme');
+  else document.documentElement.setAttribute('data-theme',v);
+}
+applyTheme(S.theme);
 
 async function boot(){
-  try {
-    S.boot = await api('/api/bootstrap');
-    S.settings = S.boot.settings || {};
-    S.activity = S.boot.activity || [];
-    S.currentVideo = S.boot.current_video || null;
-    S.autoOn = !!(S.settings.auto_reply && S.settings.auto_reply.enabled);
-    S.lanOn = !!((S.settings.mcp || {}).allow_lan !== false);
-    S.writeOn = !!S.boot.write_enabled;
-    applyBoot();
-    renderActivity();
-    connectEvents();
-  } catch (e) {
-    toast('连接本地服务失败：' + e.message);
-  }
+  try{
+    S.boot=await api('/api/bootstrap');
+    S.settings=S.boot.settings||{};
+    S.activity=S.boot.activity||[];
+    S.currentVideo=S.boot.current_video||null;
+    S.mirror=S.boot.mirror||{view:'idle'};
+    S.autoOn=!!(S.settings.auto_reply||{}).enabled;
+    S.memOn=!!((S.settings.auto_reply||{}).memory_enabled!==false);
+    S.lanOn=!!((S.settings.mcp||{}).allow_lan!==false);
+    S.writeOn=!!S.boot.write_enabled;
+    applyBoot(); renderMirror(); renderActivity(); connectEvents();
+  }catch(e){toast('连接本地服务失败：'+e.message)}
 }
 
 function applyBoot(){
-  const b = S.boot || {};
-  $('version').textContent = 'v' + (b.version || '0.3.0');
-  $('mcpUrl').textContent = 'MCP  ' + ((b.mcp && b.mcp.lan_url) || b.lan_url || '');
-  $('mcpLanUrl').value = (b.mcp && b.mcp.lan_url) || '';
-  const me = b.me || {};
-  $('meName').textContent = me.name || '未登录';
-  $('meDesc').textContent = b.logged_in ? ('UID ' + (me.mid || '') + ' · Lv' + (me.level || '?')) : '扫码或导入 Cookie 后可用私信与账号功能';
-  $('meAvatar').innerHTML = me.face ? `<img src="${esc(img(me.face))}" alt="">` : '<div style="width:100%;height:100%;display:grid;place-items:center;color:var(--muted)">B</div>';
-  $('topSub').textContent = b.logged_in ? ('已登录 · ' + (me.name || '')) : '未登录 · 可浏览公开内容';
-  fillSettings();
-  updateAutoUI();
-  updateUnreadBadge();
-  if (S.currentVideo && S.currentVideo.bvid) { renderPlayer(); }
-}
-
-function fillSettings(){
-  const st = S.settings || {};
-  const ar = st.auto_reply || {};
-  const ai = st.openai || {};
-  const mcp = st.mcp || {};
-  $('setWhitelist').value = (ar.whitelist_mids || []).join(', ');
-  $('setKeywords').value = (ar.keywords || []).join(', ');
-  $('setCooldown').value = ar.cooldown_seconds || 600;
-  $('setMaxHour').value = ar.max_per_hour || 20;
-  $('setSignature').value = ar.signature == null ? '' : ar.signature;
-  $('setSystemPrompt').value = ai.system_prompt || '';
-  $('setBaseUrl').value = ai.base_url || '';
-  $('setModel').value = ai.model || '';
-  $('setTemperature').value = ai.temperature == null ? 0.6 : ai.temperature;
-  $('setApiKey').value = '';
-  $('setApiKey').placeholder = ai.api_key_set ? '已保存，留空不修改' : 'sk-...';
-  $('setMcpToken').value = mcp.token || '';
-  $('setMcpPort').value = mcp.port || 8765;
-  $('swAuto').classList.toggle('on', !!ar.enabled);
-  $('swLan').classList.toggle('on', mcp.allow_lan !== false);
-  $('swWrite').classList.toggle('on', !!S.writeOn);
+  const b=S.boot||{},me=b.me||{};
+  $('version').textContent='v'+(b.version||'0.4.0');
+  $('mcpUrl').textContent='MCP  '+((b.mcp&&b.mcp.lan_url)||b.lan_url||'');
+  $('mcpLanUrl').textContent=(b.mcp&&b.mcp.lan_url)||'';
+  $('mcpToolCount').textContent='当前提供 64 个 MCP 工具（与桌面版同步）';
+  $('meName').textContent=me.name||'未登录';
+  $('meDesc').textContent=b.logged_in?('UID '+(me.mid||'')+' · Lv'+(me.level||'?')):'扫码或导入 Cookie';
+  $('meAvatar').innerHTML=me.face?`<img src="${esc(img(me.face))}" alt="">`:'B';
+  $('mAvatar').innerHTML=me.face?`<img src="${esc(img(me.face))}" alt="">`:'B';
+  fillSettings(); updateAutoUI(); updateUnread();
+  if(S.currentVideo&&S.currentVideo.bvid) renderPlayer();
 }
 
 function switchTab(tab){
-  S.tab = tab;
-  document.querySelectorAll('.page').forEach(p => p.classList.toggle('active', p.id === 'page-' + tab));
-  document.querySelectorAll('.nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
-  const titles = {home:'Bili AI', messages:'私信', player:'播放', activity:'AI 活动', settings:'设置'};
-  const subs = {home:'你的 B 站智能助理', messages:'AI 帮你筛选和回复', player:'视频与直播', activity:'实时操作流', settings:'账号、AI 与 MCP'};
-  $('topTitle').textContent = titles[tab] || 'Bili AI';
-  $('topSub').textContent = subs[tab] || '';
-  if (tab === 'messages') loadSessions();
-  if (tab === 'activity') renderActivity();
-  if (tab === 'player' && S.currentVideo) renderPlayer();
-  window.scrollTo({top:0, behavior:'instant'});
+  S.tab=tab;
+  document.querySelectorAll('.page').forEach(p=>p.classList.toggle('active',p.id==='page-'+tab));
+  document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.tab===tab));
+  const t={ai:['AI 操作','只读镜像 · 等待 AI 操作'],messages:['消息','只读 · AI 代管'],player:['播放','视频与直播'],record:['记录','AI 操作日志'],settings:['设置','账号、AI 与 MCP']}[tab]||['Bili AI',''];
+  $('topTitle').textContent=t[0]; $('topSub').textContent=t[1];
+  if(tab==='messages') loadSessions();
+  if(tab==='player'&&S.currentVideo) renderPlayer();
+  if(tab==='record') renderActivity();
+  window.scrollTo({top:0,behavior:'instant'});
 }
 
-async function loadFeed(){
-  if (S.loadingFeed) return;
-  S.loadingFeed = true;
-  $('feedList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
-  try {
-    const d = await api('/api/feed?page_size=20');
-    S.feed = d.items || [];
-    $('feedHint').textContent = d.source === 'recommend' ? '为你推荐' : '热门视频';
-    renderFeed();
-  } catch (e) {
-    $('feedList').innerHTML = `<div class="empty"><div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="9"/></svg></div><h3>加载失败</h3><p>${esc(e.message)}</p></div>`;
-  } finally { S.loadingFeed = false; }
+/* ---------------- AI 操作镜像 ---------------- */
+function applyMirror(m){
+  if(!m||!m.view) return;
+  const prev=S.mirror.view;
+  const prevBvid=(S.mirror.video||{}).bvid;
+  S.mirror=m;
+  renderMirror();
+  if(m.view==='video'&&m.video&&m.video.bvid){
+    S.currentVideo={...m.video,page:(m.video.page||1)};
+    if(S.tab==='player') renderPlayer();
+    if(prev!=='video'||prevBvid!==m.video.bvid) toast('AI 打开了：'+(m.video.title||m.video.bvid));
+  }
+  if(m.view==='search'&&prev!=='search') toast('AI 正在搜索：'+(m.keyword||''));
+  if(m.view==='messages') loadSessions();
 }
 
-function renderFeed(){
-  const list = $('feedList');
-  if (!S.feed.length) { list.innerHTML = '<div class="empty"><h3>暂无内容</h3><p>稍后刷新试试</p></div>'; return; }
-  list.innerHTML = S.feed.map(v => `
-    <button class="video-row" onclick="openVideo('${esc(v.bvid)}')">
-      <div class="thumb"><img loading="lazy" src="${esc(img(v.cover))}" alt=""><span class="dur">${esc(v.duration_text || '')}</span></div>
-      <div class="vmeta">
-        <h3>${esc(v.title)}</h3>
-        <div class="author">${v.author ? `<img loading="lazy" src="${esc(img(v.avatar || ''))}" onerror="this.style.display='none'">` : ''}<span>${esc(v.author || '')}</span></div>
-        <div class="stats"><span>▶ ${fmtNum(v.views)}</span><span>💬 ${fmtNum(v.danmaku || v.replies)}</span>${v.category ? `<span class="chip">${esc(v.category)}</span>` : ''}</div>
-      </div>
-    </button>`).join('');
+function renderMirror(){
+  const m=S.mirror||{view:'idle'};
+  $('mQuery').textContent=m.view==='search'&&m.keyword?m.keyword:(m.view==='video'&&m.video&&m.video.title?m.video.title:'搜索');
+  const body=$('mBody');
+  if(m.view==='home') body.innerHTML=mirrorHome(m.items||[]);
+  else if(m.view==='search') body.innerHTML=mirrorSearch(m);
+  else if(m.view==='video') body.innerHTML=mirrorVideo(m);
+  else if(m.view==='live') body.innerHTML=mirrorLive(m);
+  else if(m.view==='bangumi') body.innerHTML=mirrorBangumi(m);
+  else if(m.view==='messages') body.innerHTML=mirrorMessages(m);
+  else if(m.view==='user') body.innerHTML=mirrorUser(m);
+  else if(m.view==='dynamic') body.innerHTML=mirrorDynamic(m);
+  else body.innerHTML=mirrorIdle();
+  $('mTicker').textContent=mirrorTicker(m);
+  renderAiRecent();
 }
 
-async function doSearch(){
-  const q = $('searchInput').value.trim();
-  if (!q) return loadFeed();
-  $('feedTitle').textContent = '搜索：' + q;
-  $('feedHint').textContent = '结果';
-  $('feedList').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
-  try {
-    const d = await api('/api/search?q=' + encodeURIComponent(q));
-    S.feed = d.items || [];
-    renderFeed();
-  } catch (e) { toast(e.message); }
+function mirrorTicker(m){
+  if(m.action) return m.action;
+  if(m.view==='home') return 'AI 正在查看首页推荐';
+  if(m.view==='search') return 'AI 搜索：'+(m.keyword||'');
+  if(m.view==='video') return 'AI 打开了视频：'+((m.video||{}).title||'');
+  if(m.view==='live') return 'AI 正在查看直播间：'+(((m.room||{}).title)||'');
+  if(m.view==='bangumi') return 'AI 正在查看番剧：'+((m.bangumi||{}).title||'');
+  if(m.view==='messages') return 'AI 正在处理私信';
+  if(m.view==='user') return 'AI 正在查看用户：'+((m.user||{}).name||'');
+  return '等待 AI 调用 MCP 工具…';
 }
 
-async function openVideo(bvid, page=1){
-  if (!bvid) return;
-  S.currentVideo = { bvid, page, title: '加载中…' };
-  switchTab('player');
-  renderPlayer();
-  try {
-    const d = await api('/api/video?video=' + encodeURIComponent(bvid));
-    S.currentVideo = { ...S.currentVideo, ...d, page };
-    renderPlayer();
-    loadComments();
-  } catch (e) { toast('视频信息加载失败：' + e.message); }
+function mirrorHome(items){
+  const banner=`<div class="m-banner"><div class="txt"><h3>推荐</h3><p>这是 AI 正在浏览的 B 站首页镜像。你无法点击，只有 AI 的操作会改变页面。</p></div><svg class="art"><use href="#i-tv"/></svg></div>`;
+  if(!items.length) return banner+`<div class="m-idle"><svg class="art"><use href="#i-spark"/></svg><h3>等待 AI 打开首页</h3><p>让 AI 调用 bili_home_recommend 或 bili_popular</p></div>`;
+  return banner+`<div class="m-grid">${items.map(v=>`
+    <div class="m-card"><div class="cover"><img src="${esc(img(v.cover))}" loading="lazy" alt=""><span class="dur">${esc(v.duration_text||'')}</span></div>
+    <div class="info"><h4>${esc(v.title)}</h4><div class="meta"><span>${esc(v.author||'')}</span><span>▶ ${fmtNum(v.views)}</span></div></div></div>`).join('')}</div>`;
 }
 
-function renderPlayer(){
-  const v = S.currentVideo;
-  if (!v || !v.bvid) { $('playerEmpty').classList.remove('hidden'); $('playerContent').classList.add('hidden'); return; }
-  $('playerEmpty').classList.add('hidden');
-  $('playerContent').classList.remove('hidden');
-  $('playerTitle').textContent = v.title || v.bvid;
-  $('playerMeta').innerHTML = [v.author, v.published_at, v.views ? ('▶ ' + fmtNum(v.views)) : '', v.duration_text].filter(Boolean).map(esc).map(x => `<span>${x}</span>`).join('');
-  const src = `https://player.bilibili.com/player.html?bvid=${encodeURIComponent(v.bvid)}&page=${Number(v.page || 1)}&autoplay=1&high_quality=1&danmaku=0`;
-  if ($('playerFrame').src !== src) $('playerFrame').src = src;
+function mirrorSearch(m){
+  const items=m.items||[];
+  return `<div class="m-banner"><div class="txt"><h3>搜索 · ${esc(m.keyword||'')}</h3><p>AI 发起的搜索，结果实时同步到这里。</p></div><svg class="art"><use href="#i-search"/></svg></div>`+
+    (items.length?`<div class="m-grid">${items.map(v=>`
+      <div class="m-card"><div class="cover"><img src="${esc(img(v.cover))}" loading="lazy" alt=""><span class="dur">${esc(v.duration_text||'')}</span></div>
+      <div class="info"><h4>${esc(v.title)}</h4><div class="meta"><span>${esc(v.author||'')}</span><span>▶ ${fmtNum(v.views)}</span></div></div></div>`).join('')}</div>`:
+      `<div class="m-idle"><svg class="art"><use href="#i-search"/></svg><h3>没有结果</h3><p>AI 可以换个关键词再搜</p></div>`);
 }
 
-function openInBrowser(){
-  const v = S.currentVideo;
-  if (!v || !v.bvid) return;
-  const url = `https://www.bilibili.com/video/${v.bvid}?p=${v.page || 1}`;
-  if (window.AndroidBridge && AndroidBridge.openUrl) AndroidBridge.openUrl(url);
-  else window.open(url, '_blank');
+function mirrorVideo(m){
+  const v=m.video||{};
+  const src=v.bvid?`https://player.bilibili.com/player.html?bvid=${encodeURIComponent(v.bvid)}&page=${Number(v.page||1)}&autoplay=1&high_quality=1&danmaku=0`:'';
+  const action=m.action?`<span class="m-chip pink">${esc(m.action)}</span>`:'';
+  return `<div class="m-player">${src?`<iframe src="${src}" allowfullscreen scrolling="no"></iframe>`:`<div style="height:100%;display:grid;place-items:center;color:#fff">无视频</div>`}</div>
+    <div class="m-video-title">${esc(v.title||v.bvid||'')}</div>
+    <div class="m-stats"><span>${esc(v.author||'')}</span><span>▶ ${fmtNum(v.views)}</span><span>💬 ${fmtNum(v.danmaku)}</span><span>👍 ${fmtNum(v.likes)}</span><span>🪙 ${fmtNum(v.coins)}</span><span>⭐ ${fmtNum(v.favorites)}</span></div>
+    <div class="m-actionbar">${action}<span class="m-chip">AI 正在观看</span></div>
+    ${(m.comments||[]).length?`<div style="margin-top:6px">${m.comments.map(c=>`<div class="m-comment"><div class="av">${esc((c.uname||'?').slice(0,1))}</div><div class="txt"><b>${esc(c.uname||'')}</b>${esc(c.message||'')}</div></div>`).join('')}</div>`:''}`;
 }
 
-async function loadComments(){
-  if (!S.currentVideo || !S.currentVideo.bvid) return;
-  $('commentList').innerHTML = '<div class="empty" style="padding:20px"><p>加载评论…</p></div>';
-  try {
-    const d = await api('/api/comments?video=' + encodeURIComponent(S.currentVideo.bvid));
-    $('commentList').innerHTML = (d.items || []).length ? d.items.map(c => `
-      <div class="comment"><div class="avatar"><div style="width:100%;height:100%;display:grid;place-items:center;color:var(--muted);background:var(--soft)">${esc((c.uname||'?').slice(0,1))}</div></div>
-      <div class="body"><strong>${esc(c.uname || '')}</strong><p>${esc(c.message || '')}</p></div></div>`).join('') : '<div class="empty" style="padding:20px"><p>暂无评论</p></div>';
-  } catch (e) { $('commentList').innerHTML = `<div class="empty" style="padding:20px"><p>${esc(e.message)}</p></div>`; }
+function mirrorLive(m){
+  const r=m.room||{};
+  return `<div class="m-live"><div class="cover"><img src="${esc(img(r.cover))}" alt=""><span class="badge">${esc(r.status||'直播')}</span></div>
+    <div class="info"><h4>${esc(r.title||'')}</h4><p>${esc(r.area||'')} · 人气 ${fmtNum(r.online)}</p></div></div>
+    <div class="m-actionbar" style="margin-top:10px"><span class="m-chip pink">AI 正在查看直播</span>${(m.variants||[]).length?`<span class="m-chip">已获取 ${m.variants.length} 路流</span>`:''}</div>`;
 }
 
+function mirrorBangumi(m){
+  const b=m.bangumi||{};
+  return `<div class="m-bangumi"><div class="poster"><img src="${esc(img(b.cover))}" alt=""></div>
+    <div class="info"><h4>${esc(b.title||'')}</h4><div class="score">${b.rating?('★ '+b.rating):''}</div><p>${esc(b.evaluate||'')}</p></div></div>
+    ${(b.episodes||[]).length?`<div class="m-grid" style="margin-top:10px">${b.episodes.slice(0,8).map(ep=>`<div class="m-card"><div class="cover"><img src="${esc(img(ep.cover||b.cover))}" alt=""></div><div class="info"><h4>${esc(ep.title||'')} ${esc(ep.long_title||'')}</h4></div></div>`).join('')}</div>`:''}`;
+}
+
+function mirrorMessages(m){
+  const sessions=m.sessions||[];
+  if(!sessions.length) return `<div class="m-idle"><svg class="art"><use href="#i-msg"/></svg><h3>等待 AI 查看私信</h3><p>让 AI 调用 bili_pm_sessions</p></div>`;
+  const talker=Number(m.talker_id||0);
+  const msgs=m.messages||[];
+  return `<div class="m-msg-layout">
+    <div class="m-convs">${sessions.slice(0,10).map(s=>`<div class="m-conv ${Number(s.talker_id)===talker?'on':''}"><div class="av">${s.avatar?`<img src="${esc(img(s.avatar))}" alt="">`:esc((s.name||'?').slice(0,1))}</div><span>${esc(s.name||s.talker_id)}</span></div>`).join('')}</div>
+    <div class="m-thread">${msgs.length?msgs.map(x=>`<div class="m-bubble ${x.is_me?'me':'them'}">${x.is_me?'<span class="who">AI 回复</span>':''}${esc(x.text||'')}</div>`).join(''):`<div class="m-empty-thread">AI 正在查看会话<br>${esc((sessions.find(s=>Number(s.talker_id)===talker)||{}).name||'')}</div>`}</div>
+  </div>`;
+}
+
+function mirrorUser(m){
+  const u=m.user||{};
+  return `<div class="m-user"><div class="av">${u.avatar?`<img src="${esc(img(u.avatar))}" alt="">`:esc((u.name||'?').slice(0,1))}</div><div class="info"><h4>${esc(u.name||'')}</h4><p>${esc(u.sign||'')} ${u.fans?(' · 粉丝 '+fmtNum(u.fans)):''}</p></div></div>
+    ${(u.items||[]).length?`<div class="m-grid" style="margin-top:10px">${u.items.slice(0,8).map(v=>`<div class="m-card"><div class="cover"><img src="${esc(img(v.cover))}" alt=""></div><div class="info"><h4>${esc(v.title)}</h4></div></div>`).join('')}</div>`:''}`;
+}
+
+function mirrorDynamic(m){
+  const d=m.dynamic||{};
+  return `<div class="m-banner"><div class="txt"><h3>${esc(d.author||'动态')}</h3><p>${esc(d.text||'')}</p></div><svg class="art"><use href="#i-spark"/></svg></div>`;
+}
+
+function mirrorIdle(){
+  return `<div class="m-idle"><svg class="art"><use href="#i-robot"/></svg><h3>等待 AI 操作</h3><p>打开其他支持 MCP 的应用，让 AI 搜索、打开视频、查看私信。<br>这里会像 B 站主页一样实时变化。</p></div>`;
+}
+
+function renderAiRecent(){
+  const list=$('aiRecent');
+  const items=(S.activity||[]).slice(-4).reverse();
+  if(!items.length){list.innerHTML='<div class="notice">还没有操作记录</div>';return}
+  list.innerHTML=items.map(x=>`<div class="ev-card" style="margin-bottom:8px"><div class="ev-top"><strong>${esc(x.title||'')}</strong><time>${esc(x.time||'')}</time></div></div>`).join('');
+}
+
+/* ---------------- 消息（只读） ---------------- */
 async function loadSessions(){
-  try {
-    const d = await api('/api/messages/sessions');
-    S.sessions = d.items || [];
-    renderSessions();
-    updateAutoStatus();
-  } catch (e) {
-    $('convList').innerHTML = '';
+  try{
+    const d=await api('/api/messages/sessions');
+    S.sessions=d.items||[];
+    renderSessions(); updateUnread(); updateAutoUI();
+  }catch(e){
+    S.sessions=[]; renderSessions();
     $('msgEmpty').classList.remove('hidden');
-    if (/未登录|-101/.test(e.message)) {
-      $('msgEmpty').innerHTML = '<div class="big"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 11.5a8.4 8.4 0 0 1-9 8.4 8.6 8.6 0 0 1-3.7-.9L3 21l1.9-5.1A8.4 8.4 0 1 1 21 11.5z"/></svg></div><h3>需要登录</h3><p>登录后才能读取和回复私信</p><div style="margin-top:14px"><button class="btn" onclick="switchTab(\'settings\');showQr()">扫码登录</button></div>';
-    }
+    if(/未登录|-101/.test(e.message)) $('msgEmpty').querySelector('p').textContent='登录后才能读取私信';
   }
 }
-
 function renderSessions(){
-  const list = $('convList');
-  if (!S.sessions.length) { list.innerHTML = ''; $('msgEmpty').classList.remove('hidden'); return; }
+  const list=$('convList');
+  if(!S.sessions.length){list.innerHTML='';$('msgEmpty').classList.remove('hidden');return}
   $('msgEmpty').classList.add('hidden');
-  list.innerHTML = S.sessions.map(s => `
-    <button class="conv" onclick="openChat(${Number(s.talker_id)})">
-      <div class="avatar">${s.avatar ? `<img src="${esc(img(s.avatar))}" alt="">` : esc((s.name||'?').slice(0,1))}</div>
-      <div class="conv-main">
-        <div class="conv-top"><strong>${esc(s.name || ('UID ' + s.talker_id))}</strong><time>${esc(s.updated_at || '')}</time>${s.unread ? `<span class="unread">${s.unread}</span>` : ''}</div>
-        <div class="conv-snippet">${esc(s.last_message || '暂无消息')}</div>
-      </div>
-    </button>`).join('');
-  const total = S.sessions.reduce((n, s) => n + (Number(s.unread) || 0), 0);
-  const badge = $('navUnread');
-  badge.textContent = total > 99 ? '99+' : String(total);
-  badge.classList.toggle('hidden', !total);
+  list.innerHTML=S.sessions.map(s=>`<button class="conv" onclick="openThread(${Number(s.talker_id)})">
+    <div class="avatar">${s.avatar?`<img src="${esc(img(s.avatar))}" alt="">`:esc((s.name||'?').slice(0,1))}</div>
+    <div class="conv-main"><div class="conv-top"><strong>${esc(s.name||('UID '+s.talker_id))}</strong><time>${esc(s.updated_at||'')}</time>${s.unread?`<span class="unread">${s.unread}</span>`:''}</div><div class="conv-snippet">${esc(s.last_message||'暂无消息')}</div></div>
+  </button>`).join('');
+}
+function updateUnread(){
+  const total=(S.sessions||[]).reduce((n,s)=>n+(Number(s.unread)||0),0);
+  const b=$('navUnread');b.textContent=total>99?'99+':String(total);b.classList.toggle('hidden',!total);
+}
+async function openThread(id){
+  const conv=S.sessions.find(s=>Number(s.talker_id)===Number(id));
+  S.thread={id,name:conv?conv.name:''};
+  $('threadName').textContent=(conv&&conv.name)||('UID '+id);
+  $('threadDrawer').classList.add('open');
+  $('threadBody').innerHTML='<div class="empty"><p>加载中…</p></div>';
+  try{const d=await api('/api/messages?talker_id='+id+'&size=40');S.messages=d.items||[];renderThread()}
+  catch(e){$('threadBody').innerHTML=`<div class="empty"><p>${esc(e.message)}</p></div>`}
+}
+function renderThread(){
+  const b=$('threadBody');
+  if(!S.messages.length){b.innerHTML='<div class="empty"><p>还没有消息</p></div>';return}
+  b.innerHTML=S.messages.map(m=>`<div class="bubble ${m.is_me?'me':'them'}">${m.is_me?'<span style="display:block;font-size:9px;opacity:.7;margin-bottom:2px">AI 回复</span>':''}${esc(m.text||'')}<time>${esc(m.time||'')}</time></div>`).join('');
+  b.scrollTop=b.scrollHeight;
+}
+function closeThread(){$('threadDrawer').classList.remove('open')}
+
+/* ---------------- 播放 ---------------- */
+async function openVideo(bvid,page=1){
+  if(!bvid)return;
+  S.currentVideo={bvid,page,title:'加载中…'};
+  switchTab('player');renderPlayer();
+  try{const d=await api('/api/video?video='+encodeURIComponent(bvid));S.currentVideo={...S.currentVideo,...d,page};renderPlayer();loadComments()}
+  catch(e){toast('视频信息加载失败：'+e.message)}
+}
+function renderPlayer(){
+  const v=S.currentVideo;
+  if(!v||!v.bvid){$('playerEmpty').classList.remove('hidden');$('playerContent').classList.add('hidden');return}
+  $('playerEmpty').classList.add('hidden');$('playerContent').classList.remove('hidden');
+  $('playerTitle').textContent=v.title||v.bvid;
+  $('playerMeta').innerHTML=[v.author,v.published_at,v.views?('▶ '+fmtNum(v.views)):'',v.duration_text].filter(Boolean).map(esc).map(x=>`<span>${x}</span>`).join('');
+  const src=`https://player.bilibili.com/player.html?bvid=${encodeURIComponent(v.bvid)}&page=${Number(v.page||1)}&autoplay=1&high_quality=1&danmaku=0`;
+  if($('playerFrame').src!==src)$('playerFrame').src=src;
+}
+function openInBrowser(){
+  const v=S.currentVideo;if(!v||!v.bvid)return;
+  const url=`https://www.bilibili.com/video/${v.bvid}?p=${v.page||1}`;
+  if(window.AndroidBridge&&AndroidBridge.openUrl)AndroidBridge.openUrl(url);else window.open(url,'_blank');
+}
+async function loadComments(){
+  if(!S.currentVideo||!S.currentVideo.bvid)return;
+  $('commentList').innerHTML='<div class="empty" style="padding:16px"><p>加载评论…</p></div>';
+  try{const d=await api('/api/comments?video='+encodeURIComponent(S.currentVideo.bvid));
+    $('commentList').innerHTML=(d.items||[]).length?d.items.map(c=>`<div class="comment"><div class="avatar">${esc((c.uname||'?').slice(0,1))}</div><div class="body"><strong>${esc(c.uname||'')}</strong><p>${esc(c.message||'')}</p></div></div>`).join(''):'<div class="empty" style="padding:16px"><p>暂无评论</p></div>';
+  }catch(e){$('commentList').innerHTML=`<div class="empty" style="padding:16px"><p>${esc(e.message)}</p></div>`}
 }
 
-function updateUnreadBadge(){
-  const total = (S.sessions || []).reduce((n, s) => n + (Number(s.unread) || 0), 0);
-  const badge = $('navUnread');
-  badge.textContent = total > 99 ? '99+' : String(total);
-  badge.classList.toggle('hidden', !total);
+/* ---------------- 记录 ---------------- */
+function setLogFilter(f){
+  S.logFilter=f;
+  document.querySelectorAll('#logFilters .filter').forEach(x=>x.classList.toggle('on',x.dataset.f===f));
+  renderActivity();
 }
-
-async function openChat(talkerId){
-  const conv = S.sessions.find(s => Number(s.talker_id) === Number(talkerId));
-  const name = conv ? conv.name : '';
-  S.currentTalker = { id: talkerId, name };
-  $('chatName').textContent = name || ('UID ' + talkerId);
-  $('chatAvatar').innerHTML = conv && conv.avatar ? `<img src="${esc(img(conv.avatar))}" alt="">` : esc((name||'?').slice(0,1));
-  $('chatPanel').classList.add('open');
-  await loadChat();
-}
-
-function closeChat(){ $('chatPanel').classList.remove('open'); }
-
-async function loadChat(){
-  if (!S.currentTalker) return;
-  $('chatBody').innerHTML = '<div class="empty" style="padding:20px"><p>加载中…</p></div>';
-  try {
-    const d = await api('/api/messages?talker_id=' + S.currentTalker.id + '&size=30');
-    S.chatMessages = d.items || [];
-    renderChat();
-  } catch (e) { $('chatBody').innerHTML = `<div class="empty" style="padding:20px"><p>${esc(e.message)}</p></div>`; }
-}
-
-function renderChat(){
-  const body = $('chatBody');
-  if (!S.chatMessages.length) { body.innerHTML = '<div class="empty" style="padding:20px"><p>还没有消息</p></div>'; return; }
-  body.innerHTML = S.chatMessages.map(m => `
-    <div class="bubble ${m.is_me ? 'me' : 'them'}">${esc(m.text || '')}<time>${esc(m.time || '')}</time></div>`).join('');
-  body.scrollTop = body.scrollHeight;
-}
-
-async function sendChat(){
-  if (!S.currentTalker) return;
-  const input = $('chatInput');
-  const text = input.value.trim();
-  if (!text) return;
-  if (!S.writeOn) { toast('请先在设置中开启写操作'); return; }
-  input.value = '';
-  try {
-    await api('/api/messages/send', { method:'POST', body: JSON.stringify({ talker_id: S.currentTalker.id, text }) });
-    toast('已发送');
-    await loadChat();
-  } catch (e) { toast('发送失败：' + e.message); input.value = text; }
-}
-
-async function suggestReply(){
-  if (!S.currentTalker) return;
-  $('chatInput').value = 'AI 正在生成建议…';
-  try {
-    const d = await api('/api/messages/suggest', { method:'POST', body: JSON.stringify({ talker_id: S.currentTalker.id }) });
-    $('chatInput').value = d.reply || '';
-    $('chatInput').focus();
-  } catch (e) { $('chatInput').value = ''; toast('AI 建议失败：' + e.message); }
-}
-
-function updateAutoUI(){
-  $('autoDot').classList.toggle('on', !!S.autoOn);
-  $('autoText').textContent = S.autoOn ? '自动回复已开启' : '自动回复未开启';
-  $('autoBtn').textContent = S.autoOn ? '暂停' : '开启';
-}
-
-async function updateAutoStatus(){
-  try {
-    const d = await api('/api/bootstrap');
-    S.autoOn = !!(d.settings.auto_reply || {}).enabled;
-    S.boot = d;
-    updateAutoUI();
-  } catch (e) {}
-}
-
-async function toggleAutoReply(){
-  S.autoOn = !S.autoOn;
-  updateAutoUI();
-  try {
-    await saveAutoSettings();
-    toast(S.autoOn ? '自动回复已开启' : '自动回复已暂停');
-  } catch (e) { toast(e.message); }
-}
-
-function toggleAutoSwitch(){ S.autoOn = !S.autoOn; $('swAuto').classList.toggle('on', S.autoOn); }
-function toggleLanSwitch(){ S.lanOn = !S.lanOn; $('swLan').classList.toggle('on', S.lanOn); }
-function toggleWriteSwitch(){ S.writeOn = !S.writeOn; $('swWrite').classList.toggle('on', S.writeOn); }
-
-function splitList(value){ return String(value || '').split(/[,，\s]+/).map(s => s.trim()).filter(Boolean); }
-function intList(value){ return splitList(value).map(Number).filter(n => Number.isFinite(n)); }
-
-async function saveAutoSettings(){
-  const patch = { auto_reply: {
-    enabled: S.autoOn,
-    whitelist_mids: intList($('setWhitelist').value),
-    keywords: splitList($('setKeywords').value),
-    cooldown_seconds: Number($('setCooldown').value || 600),
-    max_per_hour: Number($('setMaxHour').value || 20),
-    signature: $('setSignature').value
-  }};
-  await api('/api/settings', { method:'POST', body: JSON.stringify(patch) });
-}
-
-async function saveSettings(){
-  const key = $('setApiKey').value.trim();
-  const patch = {
-    openai: {
-      base_url: $('setBaseUrl').value.trim(),
-      model: $('setModel').value.trim(),
-      temperature: Number($('setTemperature').value || 0.6),
-      system_prompt: $('setSystemPrompt').value
-    },
-    auto_reply: {
-      enabled: S.autoOn,
-      whitelist_mids: intList($('setWhitelist').value),
-      keywords: splitList($('setKeywords').value),
-      cooldown_seconds: Number($('setCooldown').value || 600),
-      max_per_hour: Number($('setMaxHour').value || 20),
-      signature: $('setSignature').value
-    },
-    mcp: {
-      token: $('setMcpToken').value.trim(),
-      port: Number($('setMcpPort').value || 8765),
-      allow_lan: S.lanOn
-    },
-    bilibili: { allow_write: S.writeOn }
-  };
-  if (key) patch.openai.api_key = key;
-  try {
-    await api('/api/settings', { method:'POST', body: JSON.stringify(patch) });
-    toast('设置已保存');
-    await boot();
-  } catch (e) { toast('保存失败：' + e.message); }
-}
-
-async function restartServer(){
-  try {
-    await saveSettings();
-    if (window.AndroidBridge && AndroidBridge.restartServer) {
-      toast('正在重启应用内服务…');
-      AndroidBridge.restartServer();
-      setTimeout(() => location.reload(), 2800);
-    } else {
-      toast('当前在浏览器中运行，请手动重启后端服务');
-    }
-  } catch (e) { toast('重启失败：' + e.message); }
-}
-
-async function importCookie(){  const cookie = $('cookieInput').value.trim();
-  if (!cookie) return toast('请先粘贴 Cookie');
-  try {
-    await api('/api/login/import', { method:'POST', body: JSON.stringify({ cookie }) });
-    toast('登录成功');
-    $('cookieInput').value = '';
-    await boot(); loadFeed(); loadSessions();
-  } catch (e) { toast('导入失败：' + e.message); }
-}
-
-async function logout(){
-  try { await api('/api/login/logout', { method:'POST', body:'{}' }); toast('已退出'); await boot(); } catch (e) { toast(e.message); }
-}
-
-async function showQr(){
-  $('qrModal').classList.add('open');
-  $('qrStatus').textContent = '正在生成二维码…';
-  $('qrDot').classList.remove('on');
-  $('qrBox').innerHTML = '';
-  clearInterval(S.qrTimer);
-  try {
-    const d = await api('/api/login/qr');
-    S.qrKey = d.qrcode_key;
-    $('qrBox').innerHTML = d.svg || '';
-    $('qrStatus').textContent = '请用 B 站手机客户端扫码';
-    S.qrTimer = setInterval(pollQr, 2500);
-  } catch (e) { $('qrStatus').textContent = '生成失败：' + e.message; }
-}
-
-async function pollQr(){
-  if (!S.qrKey) return;
-  try {
-    const d = await api('/api/login/poll?qrcode_key=' + encodeURIComponent(S.qrKey));
-    if (d.logged_in) {
-      clearInterval(S.qrTimer); S.qrKey = '';
-      $('qrStatus').textContent = '登录成功';
-      $('qrDot').classList.add('on');
-      setTimeout(async () => { closeQr(); await boot(); loadFeed(); loadSessions(); toast('欢迎回来，' + (d.name || '')); }, 700);
-    } else if (d.state === 86090) {
-      $('qrStatus').textContent = '已扫码，请在手机上确认';
-      $('qrDot').classList.add('on');
-    } else if (d.state === 86038) {
-      clearInterval(S.qrTimer); $('qrStatus').textContent = '二维码已过期，请关闭后重试';
-    }
-  } catch (e) {}
-}
-
-function closeQr(){ $('qrModal').classList.remove('open'); clearInterval(S.qrTimer); S.qrKey = ''; }
-
 function renderActivity(){
-  const list = $('activityList');
-  const items = S.activity || [];
-  if (!items.length) { list.innerHTML = ''; $('activityEmpty').classList.remove('hidden'); return; }
+  const list=$('activityList');
+  let items=S.activity||[];
+  if(S.logFilter!=='all'){
+    items=items.filter(x=>S.logFilter==='error'?String(x.kind).includes('error'):x.kind===S.logFilter);
+  }
+  if(!items.length){list.innerHTML='';$('activityEmpty').classList.remove('hidden');return}
   $('activityEmpty').classList.add('hidden');
-  list.innerHTML = items.slice().reverse().map(item => {
-    const kind = item.kind || 'tool';
-    const isPlayer = kind === 'player';
-    const detail = item.detail || '';
-    return `<div class="event ${esc(kind)}">
-      <div class="ev-card">
-        <div class="ev-top"><strong>${esc(item.title || '')}</strong><time>${esc(item.time || '')}</time></div>
-        ${detail ? `<div class="ev-detail">${esc(detail)}</div>` : ''}
-        ${isPlayer && item.data && item.data.url ? `<a class="ev-link" href="#" onclick="openVideo('${esc(item.data.bvid || '')}', ${Number(item.data.page || 1)});return false;">打开播放页 →</a>` : ''}
-      </div>
-    </div>`;
-  }).join('');
+  list.innerHTML=items.slice().reverse().map(x=>`<div class="event ${esc(x.kind||'tool')}"><div class="ev-card"><div class="ev-top"><strong>${esc(x.title||'')}</strong><time>${esc(x.time||'')}</time></div>${x.detail?`<div class="ev-detail">${esc(x.detail)}</div>`:''}</div></div>`).join('');
+}
+function addActivity(x){
+  if(!x)return;
+  S.activity.push(x);if(S.activity.length>300)S.activity.shift();
+  if(S.tab==='record')renderActivity();
+  if(S.tab==='ai')renderAiRecent();
+  if(x.data&&x.data.mirror)applyMirror(x.data.mirror);
+  if(x.kind==='message'||x.kind==='auto_reply'){loadSessions();if(S.thread)openThread(S.thread.id)}
 }
 
-function addActivity(item){
-  if (!item) return;
-  S.activity.push(item);
-  if (S.activity.length > 200) S.activity.shift();
-  if (S.tab === 'activity') renderActivity();
-  if (item.kind === 'player' && item.data && item.data.bvid) {
-    const v = item.data;
-    openVideo(v.bvid, v.page || 1);
-    toast('AI 打开了：' + (v.title || v.bvid));
-  }
-  if (item.kind === 'message' || item.kind === 'auto_reply') {
-    loadSessions();
-    if (S.currentTalker) loadChat();
-  }
+/* ---------------- 设置 ---------------- */
+function showSettings(sec){
+  switchTab('settings');
+  document.querySelectorAll('.settings-tab').forEach(x=>x.classList.toggle('on',x.dataset.s===sec));
+  document.querySelectorAll('.settings-panel').forEach(x=>x.classList.toggle('active',x.id==='set-'+sec));
+  window.scrollTo({top:0,behavior:'instant'});
+}
+function fillSettings(){
+  const st=S.settings||{},ar=st.auto_reply||{},ai=st.openai||{},mcp=st.mcp||{};
+  $('setWhitelist').value=(ar.whitelist_mids||[]).join(', ');
+  $('setKeywords').value=(ar.keywords||[]).join(', ');
+  $('setCooldown').value=ar.cooldown_seconds||600;
+  $('setMaxHour').value=ar.max_per_hour||20;
+  $('setSignature').value=ar.signature==null?'':ar.signature;
+  $('setMemoryTurns').value=ar.memory_turns||10;
+  $('setSystemPrompt').value=ai.system_prompt||'';
+  $('setBaseUrl').value=ai.base_url||'';
+  $('setModel').value=ai.model||'';
+  $('setTemperature').value=ai.temperature==null?0.6:ai.temperature;
+  $('setApiKey').value='';$('keyHint').textContent=ai.api_key_set?'已保存，留空不修改':'尚未配置';
+  $('setMcpToken').value=mcp.token||'';
+  $('setMcpPort').value=mcp.port||8765;
+  $('swAuto').classList.toggle('on',!!ar.enabled);
+  $('swMemory').classList.toggle('on',ar.memory_enabled!==false);
+  $('swLan').classList.toggle('on',mcp.allow_lan!==false);
+  $('swWrite').classList.toggle('on',!!S.writeOn);
+  $('setTheme').value=S.theme;
+  $('replyStatus').textContent='自动回复：'+(ar.enabled?'已开启':'未开启')+' · 冷却 '+(ar.cooldown_seconds||600)+' 秒 · 每小时 '+(ar.max_per_hour||20)+' 条';
+}
+function updateAutoUI(){
+  $('autoDot').classList.toggle('on',!!S.autoOn);
+  $('autoTitle').textContent=S.autoOn?'自动回复已开启':'自动回复未开启';
+  $('autoDesc').textContent=S.autoOn?'AI 会按白名单和关键词选择性回复':'在设置中开启，AI 才会代管私信';
+}
+function toggleAutoSwitch(){S.autoOn=!S.autoOn;$('swAuto').classList.toggle('on',S.autoOn);updateAutoUI()}
+function toggleMemorySwitch(){S.memOn=!S.memOn;$('swMemory').classList.toggle('on',S.memOn)}
+function toggleLanSwitch(){S.lanOn=!S.lanOn;$('swLan').classList.toggle('on',S.lanOn)}
+function toggleWriteSwitch(){S.writeOn=!S.writeOn;$('swWrite').classList.toggle('on',S.writeOn)}
+const splitList=v=>String(v||'').split(/[,，\s]+/).map(s=>s.trim()).filter(Boolean);
+const intList=v=>splitList(v).map(Number).filter(n=>Number.isFinite(n));
+
+async function saveAccount(){
+  try{await api('/api/settings',{method:'POST',body:JSON.stringify({bilibili:{allow_write:S.writeOn}})});toast('账号设置已保存');await boot()}
+  catch(e){toast('保存失败：'+e.message)}
+}
+async function saveAI(){
+  const key=$('setApiKey').value.trim();
+  const patch={openai:{base_url:$('setBaseUrl').value.trim(),model:$('setModel').value.trim(),temperature:Number($('setTemperature').value||0.6),system_prompt:$('setSystemPrompt').value}};
+  if(key)patch.openai.api_key=key;
+  try{await api('/api/settings',{method:'POST',body:JSON.stringify(patch)});toast('AI 设置已保存');await boot()}
+  catch(e){toast('保存失败：'+e.message)}
+}
+async function saveReply(){
+  const patch={auto_reply:{enabled:S.autoOn,whitelist_mids:intList($('setWhitelist').value),keywords:splitList($('setKeywords').value),cooldown_seconds:Number($('setCooldown').value||600),max_per_hour:Number($('setMaxHour').value||20),signature:$('setSignature').value,memory_enabled:S.memOn,memory_turns:Number($('setMemoryTurns').value||10)}};
+  try{await api('/api/settings',{method:'POST',body:JSON.stringify(patch)});toast('自动回复设置已保存');await boot()}
+  catch(e){toast('保存失败：'+e.message)}
+}
+async function saveMcp(){
+  const patch={mcp:{token:$('setMcpToken').value.trim(),port:Number($('setMcpPort').value||8765),allow_lan:S.lanOn}};
+  try{await api('/api/settings',{method:'POST',body:JSON.stringify(patch)});toast('MCP 设置已保存，请重启服务');await boot()}
+  catch(e){toast('保存失败：'+e.message)}
+}
+async function testAI(){
+  $('aiTestResult').textContent='正在测试…';
+  try{const d=await api('/api/ai/test',{method:'POST',body:'{}'});$('aiTestResult').textContent='连接成功：'+(d.reply||'')}
+  catch(e){$('aiTestResult').textContent='连接失败：'+e.message}
+}
+async function startAutoReply(){
+  try{
+    if(!S.autoOn){S.autoOn=true;$('swAuto').classList.add('on');updateAutoUI();await saveReply()}
+    const d=await api('/api/auto_reply/start',{method:'POST',body:'{}'});
+    toast(d.message||'已启动');$('replyStatus').textContent='自动回复已启动，正在后台检查私信'
+  }catch(e){toast(e.message)}
+}
+async function restartServer(){
+  try{
+    await saveMcp();
+    if(window.AndroidBridge&&AndroidBridge.restartServer){toast('正在重启应用内服务…');AndroidBridge.restartServer();setTimeout(()=>location.reload(),2800)}
+    else toast('当前在浏览器中运行，请手动重启后端');
+  }catch(e){toast('重启失败：'+e.message)}
 }
 
+/* ---------------- 登录 ---------------- */
+async function showQr(){
+  $('qrModal').classList.add('open');$('qrStatus').textContent='正在生成二维码…';$('qrDot').classList.remove('on');$('qrBox').innerHTML='';clearInterval(S.qrTimer);
+  try{const d=await api('/api/login/qr');S.qrKey=d.qrcode_key;$('qrBox').innerHTML=d.svg||'';$('qrStatus').textContent='请用 B 站手机客户端扫码';S.qrTimer=setInterval(pollQr,2500)}
+  catch(e){$('qrStatus').textContent='生成失败：'+e.message}
+}
+async function pollQr(){
+  if(!S.qrKey)return;
+  try{const d=await api('/api/login/poll?qrcode_key='+encodeURIComponent(S.qrKey));
+    if(d.logged_in){clearInterval(S.qrTimer);S.qrKey='';$('qrStatus').textContent='登录成功';$('qrDot').classList.add('on');setTimeout(async()=>{closeQr();await boot();loadSessions();toast('欢迎回来，'+(d.name||''))},700)}
+    else if(d.state===86090){$('qrStatus').textContent='已扫码，请在手机上确认';$('qrDot').classList.add('on')}
+    else if(d.state===86038){clearInterval(S.qrTimer);$('qrStatus').textContent='二维码已过期，请关闭后重试'}
+  }catch(e){}
+}
+function closeQr(){$('qrModal').classList.remove('open');clearInterval(S.qrTimer);S.qrKey=''}
+async function importCookie(){
+  const c=$('cookieInput').value.trim();if(!c)return toast('请先粘贴 Cookie');
+  try{await api('/api/login/import',{method:'POST',body:JSON.stringify({cookie:c})});toast('登录成功');$('cookieInput').value='';await boot();loadSessions()}catch(e){toast('导入失败：'+e.message)}
+}
+async function logout(){try{await api('/api/login/logout',{method:'POST',body:'{}'});toast('已退出');await boot()}catch(e){toast(e.message)}}
+
+/* ---------------- SSE / 工具 ---------------- */
 function connectEvents(){
-  try {
-    if (S.eventSource) { S.eventSource.close(); S.eventSource = null; }
-    const es = new EventSource('/api/events');
-    S.eventSource = es;
-    es.addEventListener('activity', ev => {
-      try { addActivity(JSON.parse(ev.data)); } catch (e) {}
-    });
-    es.onerror = () => {
-      es.close();
-      if (S.eventSource === es) S.eventSource = null;
-      setTimeout(connectEvents, 4000);
-    };
-  } catch (e) {}
+  try{
+    if(S.events){S.events.close();S.events=null}
+    const es=new EventSource('/api/events');S.events=es;
+    es.addEventListener('activity',ev=>{try{addActivity(JSON.parse(ev.data))}catch(e){}});
+    es.onerror=()=>{es.close();if(S.events===es)S.events=null;setTimeout(connectEvents,4000)};
+  }catch(e){}
 }
-
-window.handleAndroidBack = function(){
-  if ($('chatPanel').classList.contains('open')) { closeChat(); return true; }
-  if ($('qrModal').classList.contains('open')) { closeQr(); return true; }
-  if (S.tab !== 'home') { switchTab('home'); return true; }
-  return false;
-};
-
 function copyMcp(){
-  const url = (S.boot && S.boot.mcp && S.boot.mcp.lan_url) || '';
-  const token = (S.boot && S.boot.mcp && S.boot.mcp.token) || '';
-  const text = url + (token ? ('\nToken: ' + token) : '');
-  if (navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('已复制 MCP 地址和 Token')).catch(()=>toast(text));
+  const b=S.boot||{},u=(b.mcp&&b.mcp.lan_url)||'',t=(b.mcp&&b.mcp.token)||'';
+  const text=u+(t?('\nToken: '+t):'');
+  if(navigator.clipboard)navigator.clipboard.writeText(text).then(()=>toast('已复制 MCP 地址和 Token')).catch(()=>toast(text));
   else toast(text);
 }
-
-async function refreshAll(){
-  await boot();
-  if (S.tab === 'home') loadFeed();
-  if (S.tab === 'messages') loadSessions();
-  if (S.tab === 'activity') renderActivity();
-  toast('已刷新');
-}
-
-window.addEventListener('scroll', () => {
-  $('topbar').classList.toggle('scrolled', window.scrollY > 4);
-}, { passive: true });
-
-boot().then(loadFeed);
+async function refreshAll(){await boot();if(S.tab==='messages')loadSessions();toast('已刷新')}
+window.addEventListener('scroll',()=>$('topbar').classList.toggle('scrolled',window.scrollY>4),{passive:true});
+window.handleAndroidBack=function(){
+  if($('threadDrawer').classList.contains('open')){closeThread();return true}
+  if($('qrModal').classList.contains('open')){closeQr();return true}
+  if(S.tab!=='ai'){switchTab('ai');return true}
+  return false;
+};
+boot();
 </script>
 </body>
 </html>

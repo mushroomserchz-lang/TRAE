@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from .client import LIVE_API, BiliClient, BiliError
 from .fmt import clean_html, compact, ts_text
+from .live_danmaku import fetch_live_danmaku
 
 
 def _codec_urls(codec: dict) -> list[str]:
@@ -152,3 +153,8 @@ def register(mcp, client: BiliClient) -> None:
             "variants": variants,
             "note": "拉流地址有时效；若播放失败可换用 variants 中的其他协议或备用地址。",
         }
+
+    @mcp.tool()
+    def bili_live_danmaku(room_id: int, duration: int = 5, limit: int = 50) -> dict:
+        """实时采集直播间弹幕。会连接 B 站弹幕服务器并等待 duration 秒（3~10 秒）。"""
+        return fetch_live_danmaku(client, room_id, duration, limit)

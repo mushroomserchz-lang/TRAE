@@ -21,18 +21,19 @@ from .tools_actions import register as register_actions
 from .tools_auth import register as register_auth
 from .tools_bangumi import register as register_bangumi
 from .tools_browse import register as register_browse
+from .tools_dynamic import register as register_dynamic
 from .tools_live import register as register_live
 from .tools_message import register as register_message
 from .tools_video import register as register_video
 
-INSTRUCTIONS = """你是接入 B 站（bilibili）的助手。工具分为八组：
+INSTRUCTIONS = """你是接入 B 站（bilibili）的助手。工具分为九组：
 1) 登录：bili_auth_status / bili_login_qr / bili_login_qr_poll / bili_import_cookie / bili_logout。
    首次使用先查登录态；未登录时生成二维码让用户用手机 B 站扫码，每 2~3 秒轮询一次。
 2) 发现：bili_search / bili_search_suggest / bili_hot_search / bili_popular / bili_ranking /
    bili_home_recommend / bili_dynamic_feed。
 3) 视频：bili_video_info / bili_play_urls / bili_subtitles / bili_ai_summary / bili_comments /
    bili_danmaku / bili_video_related / bili_video_online / bili_open_video。
-4) 直播：bili_live_room / bili_live_stream。
+4) 直播：bili_live_room / bili_live_stream / bili_live_danmaku。
 5) 番剧影视：bili_bangumi_info / bili_bangumi_play_urls / bili_bangumi_follow_list。
 6) 账号：bili_account_overview / bili_user_info / bili_user_videos / bili_user_seasons /
    bili_season_archives / bili_followings / bili_followers / bili_relation_status / bili_history /
@@ -43,6 +44,7 @@ INSTRUCTIONS = """你是接入 B 站（bilibili）的助手。工具分为八组
 8) 互动：bili_like / bili_coin / bili_triple / bili_favorite / bili_favorite_folder_create /
    bili_favorite_folder_delete / bili_follow / bili_post_comment / bili_send_danmaku /
    bili_report_progress / bili_publish_dynamic。
+9) 动态：bili_dynamic_detail / bili_dynamic_like / bili_dynamic_repost。
 
 约定：
 - 所有 video 参数都支持 BV 号、av 号、完整链接、b23.tv 短链。
@@ -75,6 +77,7 @@ def build_server(
     register_browse(mcp, state.client)
     register_video(mcp, state.client, config)
     register_live(mcp, state.client)
+    register_dynamic(mcp, state.client, config)
     register_bangumi(mcp, state.client)
     register_message(mcp, state.client, config, state.engine)
     register_account(mcp, state.client)

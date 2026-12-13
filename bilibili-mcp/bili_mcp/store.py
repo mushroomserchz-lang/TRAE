@@ -32,6 +32,8 @@ DEFAULT_SETTINGS = {
         "max_per_hour": 20,
         "poll_interval": 30,
         "signature": "（AI 自动回复）",
+        "memory_enabled": True,
+        "memory_turns": 10,
     },
     "mcp": {
         "token": "",

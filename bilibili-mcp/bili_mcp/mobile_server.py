@@ -5,8 +5,10 @@
 
 from __future__ import annotations
 
+import hashlib
 import io
 import json
+import mimetypes
 import queue
 import secrets
 import socket
@@ -18,11 +20,14 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlparse
 
+import requests
+
 from . import __version__
 from .auto_reply import AutoReplyEngine, AutoReplyError, generate_reply
 from .client import API, LIVE_API, BiliClient, BiliError
 from .config import Config
 from .fmt import clean_html, compact, duration_text, fmt_search_video, ts_text
+from .mobile_extra import build_extra_tools
 from .pm import fetch_messages, fetch_sessions, send_message
 from .store import load_settings, save_settings, update_settings
 from .tools_live import _codec_urls
@@ -138,6 +143,53 @@ def _qr_svg(url: str) -> str:
         return buffer.getvalue().decode("utf-8")
     except Exception:
         return ""
+
+
+_IMAGE_HOSTS = (
+    "hdslb.com",
+    "bilibili.com",
+    "bilivideo.com",
+    "biliimg.com",
+    "biliapi.net",
+)
+
+
+def _fetch_image(config: Config, url: str, user_agent: str) -> tuple[bytes, str] | None:
+    parsed = urlparse(url)
+    if parsed.scheme not in ("http", "https"):
+        return None
+    host = (parsed.hostname or "").lower()
+    if not any(host == item or host.endswith("." + item) for item in _IMAGE_HOSTS):
+        return None
+    cache_dir = config.data_dir / "image_cache"
+    cache_dir.mkdir(parents=True, exist_ok=True)
+    key = hashlib.md5(url.encode("utf-8")).hexdigest()
+    cache_file = cache_dir / key
+    content_type = mimetypes.guess_type(parsed.path)[0] or "image/jpeg"
+    if cache_file.exists():
+        try:
+            return cache_file.read_bytes(), content_type
+        except OSError:
+            pass
+    try:
+        resp = requests.get(
+            url,
+            headers={
+                "Referer": "https://www.bilibili.com/",
+                "User-Agent": user_agent,
+            },
+            timeout=15,
+        )
+    except requests.RequestException:
+        return None
+    if resp.status_code >= 400 or not resp.content or len(resp.content) > 8 * 1024 * 1024:
+        return None
+    content_type = resp.headers.get("Content-Type") or content_type
+    try:
+        cache_file.write_bytes(resp.content)
+    except OSError:
+        pass
+    return resp.content, content_type
 
 
 def _video_info(client: BiliClient, video: str) -> dict:
@@ -424,6 +476,7 @@ class MobileState:
         self.activity = ActivityLog(config.data_dir / "activity.jsonl")
         self.engine = AutoReplyEngine(self.client, config, self._log_activity)
         self.current_video: dict = {}
+        self.current_mirror: dict = {"view": "idle", "ts": int(time.time())}
         self.httpd: ThreadingHTTPServer | None = None
         if (self.settings.get("auto_reply") or {}).get("enabled"):
             self.engine.start()
@@ -454,7 +507,19 @@ class MobileState:
             "ts": int(time.time()),
         }
         self.current_video = info
-        self.activity.log("player", "AI 打开了视频", info["title"], info)
+        self.current_mirror = {
+            "view": "video",
+            "ts": int(time.time()),
+            "video": {
+                "bvid": info.get("bvid"),
+                "title": info.get("title"),
+                "cover": info.get("cover"),
+                "url": info.get("url"),
+            },
+        }
+        self.activity.log(
+            "player", "AI 打开了视频", info["title"], {**info, "mirror": self.current_mirror}
+        )
         return info
 
     def lan_url(self) -> str:
@@ -492,12 +557,13 @@ class MobileState:
                 "token": settings["mcp"].get("token", ""),
             },
             "current_video": self.current_video,
+            "mirror": self.current_mirror,
             "activity": self.activity.recent(40),
             "lan_url": self.lan_url(),
         }
 
 
-def _mcp_tools(state: MobileState) -> list[dict]:
+def _base_tools(state: MobileState) -> list[dict]:
     def schema(props: dict, required: list[str] | None = None) -> dict:
         return {"type": "object", "properties": props, "required": required or []}
 
@@ -873,6 +939,179 @@ def _mcp_tools(state: MobileState) -> list[dict]:
     ]
 
 
+def _mcp_tools(state: MobileState) -> list[dict]:
+    return _base_tools(state) + build_extra_tools(
+        state,
+        {
+            "video_info": lambda video: _video_info(state.client, video),
+            "play_urls": lambda video, page, qn: _play_urls(
+                state.client, state.config, video, page, qn
+            ),
+            "search": lambda keyword, page, page_size: _search(
+                state.client, keyword, page, page_size
+            ),
+            "feed": lambda page, page_size: _feed(
+                state.client, page, page_size
+            ),
+            "live_stream": lambda room_id, qn: _live_stream(
+                state.client, state.config, room_id, qn
+            ),
+            "dash_from_pgc": lambda ep_id, qn: _dash_from_pgc(
+                state.client, state.config, ep_id, qn
+            ),
+        },
+    )
+
+
+def _mirror_for_tool(state: MobileState, name: str, args: dict, result) -> dict | None:
+    """把一次 MCP 调用转换成 B 站页面镜像状态。"""
+    if not isinstance(result, dict):
+        return None
+    now = int(time.time())
+
+    def video_payload(info: dict, extra: dict | None = None) -> dict:
+        payload = {
+            "view": "video",
+            "ts": now,
+            "video": compact(
+                {
+                    "bvid": info.get("bvid"),
+                    "aid": info.get("aid"),
+                    "title": info.get("title"),
+                    "author": info.get("author"),
+                    "avatar": info.get("avatar"),
+                    "cover": info.get("cover"),
+                    "duration_text": info.get("duration_text"),
+                    "published_at": info.get("published_at"),
+                    "views": info.get("views"),
+                    "danmaku": info.get("danmaku"),
+                    "likes": info.get("likes"),
+                    "coins": info.get("coins"),
+                    "favorites": info.get("favorites"),
+                    "replies": info.get("replies"),
+                    "description": info.get("description"),
+                    "url": info.get("url"),
+                    "page": info.get("page") or 1,
+                }
+            ),
+        }
+        if extra:
+            payload.update(extra)
+        return payload
+
+    if name == "bili_search":
+        return {
+            "view": "search",
+            "ts": now,
+            "keyword": args.get("keyword") or "",
+            "items": (result.get("items") or [])[:18],
+        }
+    if name in ("bili_home_recommend", "bili_popular", "bili_ranking"):
+        return {
+            "view": "home",
+            "ts": now,
+            "source": name.replace("bili_", ""),
+            "items": (result.get("items") or [])[:18],
+        }
+    if name in ("bili_video_info", "bili_play_urls", "bili_open_video"):
+        info = result
+        if name == "bili_play_urls" and not result.get("title"):
+            try:
+                info = _video_info(state.client, result.get("bvid") or args.get("video"))
+            except Exception:
+                info = state.current_video or result
+        if name == "bili_open_video":
+            info = state.current_video or result
+        extra = {}
+        if result.get("video") or result.get("audio"):
+            extra["stream"] = compact(
+                {
+                    "quality": (result.get("video") or {}).get("quality"),
+                    "quality_name": (result.get("video") or {}).get("quality_name"),
+                }
+            )
+        return video_payload(info, extra)
+    if name == "bili_comments":
+        current = state.current_mirror if state.current_mirror.get("view") == "video" else {}
+        if not current:
+            try:
+                current = video_payload(_video_info(state.client, args.get("video")))
+            except Exception:
+                return None
+        current = dict(current)
+        current["comments"] = (result.get("items") or [])[:5]
+        return current
+    if name == "bili_danmaku":
+        current = state.current_mirror if state.current_mirror.get("view") == "video" else {}
+        if not current:
+            return None
+        current = dict(current)
+        current["danmaku_preview"] = (result.get("items") or [])[-8:]
+        return current
+    if name in ("bili_live_room", "bili_live_stream"):
+        current = state.current_mirror if state.current_mirror.get("view") == "live" else {}
+        merged = dict(current)
+        merged.update({"view": "live", "ts": now})
+        merged["room"] = {**(current.get("room") or {}), **{k: v for k, v in result.items() if k != "variants"}}
+        if result.get("variants"):
+            merged["variants"] = result["variants"][:4]
+        return merged
+    if name in ("bili_bangumi_info", "bili_bangumi_play_urls"):
+        current = state.current_mirror if state.current_mirror.get("view") == "bangumi" else {}
+        merged = dict(current)
+        merged.update({"view": "bangumi", "ts": now})
+        merged["bangumi"] = {**(current.get("bangumi") or {}), **result}
+        return merged
+    if name == "bili_pm_sessions":
+        return {
+            "view": "messages",
+            "ts": now,
+            "sessions": (result.get("items") or [])[:30],
+        }
+    if name == "bili_pm_messages":
+        current = state.current_mirror if state.current_mirror.get("view") == "messages" else {}
+        return {
+            "view": "messages",
+            "ts": now,
+            "sessions": current.get("sessions") or [],
+            "talker_id": result.get("talker_id"),
+            "messages": (result.get("items") or [])[-30:],
+        }
+    if name == "bili_pm_send":
+        current = dict(state.current_mirror) if state.current_mirror.get("view") == "messages" else {"view": "messages"}
+        current["ts"] = now
+        current["action"] = "已发送私信：" + str(result.get("text") or "")[:80]
+        return current
+    if name in ("bili_user_info", "bili_user_videos"):
+        current = state.current_mirror if state.current_mirror.get("view") == "user" else {}
+        return {
+            "view": "user",
+            "ts": now,
+            "user": {**(current.get("user") or {}), **result},
+        }
+    if name in ("bili_dynamic_detail", "bili_dynamic_like", "bili_dynamic_repost"):
+        return {"view": "dynamic", "ts": now, "dynamic": result}
+    if name in (
+        "bili_like",
+        "bili_coin",
+        "bili_triple",
+        "bili_favorite",
+        "bili_follow",
+        "bili_post_comment",
+        "bili_send_danmaku",
+        "bili_report_progress",
+        "bili_publish_dynamic",
+    ):
+        current = dict(state.current_mirror)
+        if current.get("view") in ("video", "home", "idle", None):
+            current["view"] = current.get("view") or "video"
+        current["ts"] = now
+        current["action"] = f"{name} 已执行"
+        current["action_detail"] = _truncate(result, 120)
+        return current
+    return None
+
+
 def _mcp_dispatch(state: MobileState, body: dict) -> tuple[int, dict | None]:
     method = body.get("method")
     request_id = body.get("id")
@@ -920,6 +1159,9 @@ def _mcp_dispatch(state: MobileState, body: dict) -> tuple[int, dict | None]:
         started = time.time()
         try:
             result = handler(args)
+            mirror = _mirror_for_tool(state, name, args, result)
+            if mirror:
+                state.current_mirror = mirror
             state.activity.log(
                 "tool",
                 f"AI 调用 {name}",
@@ -928,6 +1170,7 @@ def _mcp_dispatch(state: MobileState, body: dict) -> tuple[int, dict | None]:
                     "tool": name,
                     "args": args,
                     "ms": int((time.time() - started) * 1000),
+                    "mirror": mirror,
                 },
             )
             text = json.dumps(result, ensure_ascii=False, indent=2)
@@ -1013,6 +1256,17 @@ class MobileHandler(BaseHTTPRequestHandler):
         except (ValueError, OSError):
             return {}
 
+    def _send_bytes(self, body: bytes, content_type: str, cache: str = "no-store") -> None:
+        self.send_response(200)
+        self.send_header("Content-Type", content_type)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Cache-Control", cache)
+        self.end_headers()
+        try:
+            self.wfile.write(body)
+        except (BrokenPipeError, ConnectionResetError):
+            pass
+
     def _query(self) -> dict:
         return {key: values[0] for key, values in parse_qs(urlparse(self.path).query).items()}
 
@@ -1025,10 +1279,23 @@ class MobileHandler(BaseHTTPRequestHandler):
             return self._serve_dashboard()
         if path == "/mcp":
             return self._send_json(405, {"error": "请使用 POST 调用 MCP"})
+        if path == "/api/image":
+            query = self._query()
+            result = _fetch_image(
+                self.state.config,
+                unquote(query.get("url", "")),
+                self.state.config.user_agent,
+            )
+            if not result:
+                return self._send_json(404, {"error": "image not found"})
+            body, content_type = result
+            return self._send_bytes(body, content_type, "public, max-age=86400")
         if not self._authorized():
             return self._send_json(401, {"error": "unauthorized"})
         if path == "/api/bootstrap":
             return self._send_json(200, self.state.bootstrap())
+        if path == "/api/mirror":
+            return self._send_json(200, {"mirror": self.state.current_mirror})
         if path == "/api/events":
             return self._serve_events()
         if path == "/api/feed":
@@ -1255,6 +1522,15 @@ class MobileHandler(BaseHTTPRequestHandler):
                     int(body.get("page") or 1),
                 )
                 return self._send_json(200, result)
+            except Exception as exc:
+                return self._send_json(500, {"error": str(exc)})
+        if path == "/api/ai/test":
+            try:
+                reply = generate_reply(
+                    [{"text": "你好，请用一句话介绍你自己", "is_me": False}],
+                    load_settings(self.state.config),
+                )
+                return self._send_json(200, {"ok": True, "reply": reply})
             except Exception as exc:
                 return self._send_json(500, {"error": str(exc)})
         if path == "/api/auto_reply/start":

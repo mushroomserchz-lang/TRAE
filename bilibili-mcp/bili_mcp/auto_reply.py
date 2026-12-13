@@ -32,7 +32,11 @@ def _chat_url(base_url: str) -> str:
 
 
 def generate_reply(
-    messages: list[dict], settings: dict, extra_prompt: str = ""
+    messages: list[dict],
+    settings: dict,
+    memory: list[dict] | None = None,
+    profile: dict | None = None,
+    extra_prompt: str = "",
 ) -> str:
     openai = settings.get("openai") or {}
     api_key = (openai.get("api_key") or "").strip()
@@ -40,9 +44,22 @@ def generate_reply(
         raise AutoReplyError("未配置 OpenAI API Key")
     model = (openai.get("model") or "gpt-4o-mini").strip()
     system_prompt = (openai.get("system_prompt") or "").strip()
+    name = clean_html((profile or {}).get("name"))
+    if name:
+        system_prompt += f"\n你正在和 B 站用户「{name}」私信。"
     if extra_prompt:
         system_prompt += "\n" + extra_prompt
     conversation = [{"role": "system", "content": system_prompt}]
+    for item in (memory or [])[-20:]:
+        text = (item.get("text") or "").strip()
+        if not text:
+            continue
+        conversation.append(
+            {
+                "role": "assistant" if item.get("role") == "assistant" else "user",
+                "content": text,
+            }
+        )
     for message in messages[-10:]:
         text = (message.get("text") or "").strip()
         if not text:
@@ -209,7 +226,14 @@ class AutoReplyEngine:
                     self.log("auto_reply_skip", "达到每小时回复上限", f"talker={talker}")
                     break
                 try:
-                    reply = generate_reply(messages, settings)
+                    memory_map = state.setdefault("memory", {})
+                    memory = memory_map.get(str(talker), []) if policy.get("memory_enabled", True) else []
+                    reply = generate_reply(
+                        messages,
+                        settings,
+                        memory=memory,
+                        profile={"name": session.get("name") or ""},
+                    )
                     send_message(self.client, talker, reply, self.config)
                 except (AutoReplyError, BiliError) as exc:
                     self.log(
@@ -223,6 +247,24 @@ class AutoReplyEngine:
                 replied[f"sent:{talker}"] = now
                 sent_history.append(now)
                 state["sent"] = sent_history[-500:]
+                if policy.get("memory_enabled", True):
+                    turns = max(1, min(30, int(policy.get("memory_turns") or 10)))
+                    memory_map = state.setdefault("memory", {})
+                    memory = memory_map.setdefault(str(talker), [])
+                    memory.append(
+                        {
+                            "role": "user",
+                            "text": latest.get("text") or "",
+                            "ts": latest_ts,
+                        }
+                    )
+                    memory.append(
+                        {"role": "assistant", "text": reply, "ts": now}
+                    )
+                    del memory[: -(turns * 2)]
+                    if len(memory_map) > 100:
+                        for key in list(memory_map.keys())[:-100]:
+                            memory_map.pop(key, None)
                 save_state(self.config, state)
                 handled += 1
                 self.log(
@@ -239,5 +281,7 @@ class AutoReplyEngine:
     def suggest(self, talker_id: int, size: int = 10) -> dict:
         settings = load_settings(self.config)
         messages = fetch_messages(self.client, talker_id, size)
-        reply = generate_reply(messages, settings)
+        state = load_state(self.config)
+        memory = (state.get("memory") or {}).get(str(int(talker_id)), [])
+        reply = generate_reply(messages, settings, memory=memory)
         return {"talker_id": int(talker_id), "reply": reply}

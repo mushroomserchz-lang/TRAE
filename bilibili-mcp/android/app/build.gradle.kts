@@ -21,8 +21,8 @@ android {
         applicationId = "com.bilimcp.app"
         minSdk = 24
         targetSdk = 35
-        versionCode = 300
-        versionName = "0.3.0"
+        versionCode = 400
+        versionName = "0.4.0"
         ndk {
             abiFilters += listOf("arm64-v8a", "x86_64")
         }
@@ -84,6 +84,7 @@ chaquopy {
         pip {
             install("requests>=2.31")
             install("qrcode>=7.4")
+            install("websocket-client>=1.7")
         }
     }
     sourceSets {
