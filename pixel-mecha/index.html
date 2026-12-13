@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PIXEL MECHA · 像素机甲对战</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{
+    margin:0;display:grid;place-items:center;overflow:hidden;
+    background:radial-gradient(circle at 50% 15%, #1b1133 0%, #0a0716 45%, #04030a 100%);
+    font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,"Courier New",monospace;
+    color:#d8e6ff;
+  }
+  #frame{width:min(94vw, calc(78vh * 16 / 9));}
+  #stage{
+    position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;
+    border:2px solid #3a2b58;border-radius:4px;background:#05030c;
+    box-shadow:0 0 0 1px #0b0718, 0 0 46px rgba(103,245,212,.13), inset 0 0 60px rgba(0,0,0,.85);
+  }
+  canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges}
+  #scan{
+    position:absolute;inset:0;pointer-events:none;opacity:.5;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,.22) 0 1px, rgba(0,0,0,0) 1px 3px);
+  }
+  /* ---------- HUD ---------- */
+  #hud{
+    position:absolute;top:0;left:0;right:0;display:flex;align-items:flex-start;gap:8px;
+    padding:clamp(6px,1vw,12px) clamp(8px,1.4vw,18px);pointer-events:none;
+    font-size:clamp(8px,1.05vw,13px);letter-spacing:.6px;
+  }
+  .side{flex:1;min-width:0}
+  .row{display:flex;align-items:center;gap:8px;margin-bottom:4px;white-space:nowrap}
+  .side.right .row{justify-content:flex-end}
+  .nm{font-weight:700;color:#e8f3ff;text-shadow:0 1px 0 #000, 0 0 8px rgba(120,180,255,.5)}
+  .pips{display:flex;gap:5px}
+  .pips i{
+    width:clamp(5px,.6vw,8px);height:clamp(5px,.6vw,8px);display:block;
+    background:#150e26;border:1px solid #46356b;transform:rotate(45deg);
+  }
+  .pips i.on{background:#67f5d4;border-color:#b6fff0;box-shadow:0 0 8px #67f5d4}
+  .side.right .pips i.on{background:#ffd166;border-color:#fff0c0;box-shadow:0 0 8px #ffd166}
+  .bar{
+    position:relative;height:clamp(7px,.95vw,12px);background:#120c22;
+    border:1px solid #4a3a70;box-shadow:inset 0 0 0 1px #0a0714, 0 0 10px rgba(0,0,0,.6);
+    overflow:hidden;
+  }
+  .bar::after{
+    content:"";position:absolute;inset:0;pointer-events:none;
+    background:repeating-linear-gradient(90deg, rgba(0,0,0,.35) 0 2px, rgba(0,0,0,0) 2px 7px);
+  }
+  .bar .fill,.bar .trail{position:absolute;top:0;bottom:0;left:0;width:100%}
+  .bar .trail{background:linear-gradient(90deg,#ff2e63,#ff8fb0);transition:width .45s ease .18s}
+  .bar .fill{background:linear-gradient(90deg,#2f63c8,#7fd4ff);transition:width .1s linear}
+  .side.right .bar .fill{left:auto;right:0;background:linear-gradient(270deg,#c0392b,#ff9a6b)}
+  .side.right .bar .trail{left:auto;right:0;background:linear-gradient(270deg,#ff2e63,#ffbe8f)}
+  .clock{
+    min-width:clamp(34px,4vw,58px);text-align:center;font-weight:700;
+    font-size:clamp(14px,2vw,26px);color:#ffd166;line-height:1;
+    text-shadow:0 0 12px rgba(255,209,102,.55),0 2px 0 #000;
+    padding-top:2px;
+  }
+  /* ---------- 遮罩 ---------- */
+  #overlay{
+    position:absolute;inset:0;display:none;flex-direction:column;align-items:center;justify-content:center;
+    text-align:center;padding:16px;gap:10px;
+    background:rgba(4,2,10,.84);backdrop-filter:blur(2px);
+  }
+  #overlay.show{display:flex}
+  #overlay h1{
+    margin:0;font-size:clamp(18px,3.2vw,40px);letter-spacing:.18em;color:#67f5d4;
+    text-shadow:0 0 18px rgba(103,245,212,.6), 3px 3px 0 #101a2c;
+  }
+  #overlay h1.hot{color:#ff5c8a;text-shadow:0 0 18px rgba(255,92,138,.6), 3px 3px 0 #2c1018}
+  #overlay .sub{margin:0;font-size:clamp(9px,1.2vw,14px);letter-spacing:.35em;color:#9d8fc4}
+  #overlay .keys{
+    display:grid;grid-template-columns:repeat(4,auto);gap:6px 14px;margin-top:6px;
+    font-size:clamp(8px,1vw,12px);color:#a9b9d6;
+  }
+  #overlay .keys div{display:flex;align-items:center;gap:6px;justify-content:flex-start}
+  kbd{
+    background:#191130;border:1px solid #4d3b74;border-bottom-width:2px;border-radius:3px;
+    padding:1px 6px;font:inherit;color:#9fe8ff;
+  }
+  #overlay button{
+    margin-top:10px;font:inherit;font-size:clamp(10px,1.2vw,15px);letter-spacing:.2em;
+    padding:8px 22px;color:#05130f;background:#67f5d4;border:0;border-radius:2px;cursor:pointer;
+    box-shadow:0 3px 0 #2ba58a, 0 0 24px rgba(103,245,212,.45);
+  }
+  #overlay button:active{transform:translateY(2px);box-shadow:0 1px 0 #2ba58a}
+  #tips{
+    margin-top:8px;text-align:center;font-size:clamp(8px,.95vw,12px);
+    color:#6f6396;letter-spacing:.12em;
+  }
+  #tips b{color:#9fe8ff;font-weight:600}
+</style>
+</head>
+<body>
+<div id="frame">
+  <div id="stage">
+    <canvas id="game" width="320" height="180"></canvas>
+
+    <div id="hud">
+      <div class="side left">
+        <div class="row">
+          <b class="nm">AZ-01 霜刃</b>
+          <span class="pips" id="pips1"><i></i><i></i></span>
+        </div>
+        <div class="bar"><span class="trail" id="tr1"></span><span class="fill" id="hp1"></span></div>
+      </div>
+      <div class="clock"><span id="clock">60</span></div>
+      <div class="side right">
+        <div class="row">
+          <span class="pips" id="pips2"><i></i><i></i></span>
+          <b class="nm">KR-07 熔核</b>
+        </div>
+        <div class="bar"><span class="trail" id="tr2"></span><span class="fill" id="hp2"></span></div>
+      </div>
+    </div>
+
+    <div id="overlay" class="show"></div>
+    <div id="scan"></div>
+  </div>
+  <div id="tips">
+    <b>A / D</b> 移动 &nbsp;·&nbsp; <b>W</b> 跳跃 &nbsp;·&nbsp; <b>J</b> 攻击 &nbsp;·&nbsp;
+    <b>K</b> 防御 &nbsp;·&nbsp; <b>P</b> 暂停 &nbsp;·&nbsp; <b>Enter</b> 开始
+  </div>
+</div>
+
+<script>
+/* =========================================================================
+   1. 基础常量与工具
+   ========================================================================= */
+const cvs = document.getElementById('game');
+const ctx = cvs.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+const W = 320, H = 180;        // 逻辑分辨率（4 倍放大到 1280×720）
+const GROUND = 150;            // 地面 y
+
+const clamp = (v, a, b) => (v < a ? a : v > b ? b : v);
+const rnd = (a, b) => a + Math.random() * (b - a);
+const rndInt = (a, b) => Math.floor(rnd(a, b + 1));
+
+const CFG = {
+  move: 88,                 // 水平移动速度 px/s
+  jump: -232,               // 起跳速度
+  gravity: 760,
+  maxHp: 100,
+  atkDur: 0.38,             // 一次挥击总时长
+  atkActive: [0.11, 0.22],  // 判定生效窗口
+  dmg: 9,
+  blockMul: 0.2,            // 格挡后的伤害系数
+  blockChip: 1,             // 格挡最低削血
+  hitstun: 0.22,
+  blockstun: 0.12,
+  roundTime: 60,
+  roundsToWin: 2,
+  bounds: [24, 296]
+};
+
+/* =========================================================================
+   2. 程序化音效（WebAudio，无外部素材）
+   ========================================================================= */
+let AC = null;
+function audioInit(){
+  if(!AC){
+    try{ AC = new (window.AudioContext || window.webkitAudioContext)(); }catch(e){ AC = null; }
+  }
+  if(AC && AC.state === 'suspended') AC.resume();
+}
+function tone(freq, dur, type, vol, slideTo){
+  if(!AC) return;
+  const o = AC.createOscillator(), g = AC.createGain();
+  const t0 = AC.currentTime;
+  o.type = type || 'square';
+  o.frequency.setValueAtTime(freq, t0);
+  if(slideTo) o.frequency.exponentialRampToValueAtTime(Math.max(30, slideTo), t0 + dur);
+  g.gain.setValueAtTime(vol || 0.05, t0);
+  g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+  o.connect(g); g.connect(AC.destination);
+  o.start(t0); o.stop(t0 + dur + 0.02);
+}
+const SFX = {
+  swing(){ tone(430, 0.09, 'square', 0.03, 190); },
+  hit(){ tone(170, 0.12, 'sawtooth', 0.07, 55); tone(90, 0.16, 'square', 0.05, 40); },
+  block(){ tone(900, 0.08, 'square', 0.045, 520); },
+  jump(){ tone(300, 0.09, 'square', 0.035, 540); },
+  ko(){ tone(240, 0.5, 'sawtooth', 0.09, 55); },
+  round(){ tone(520, 0.1, 'square', 0.045); setTimeout(() => tone(780, 0.16, 'square', 0.045), 140); }
+};
+
+/* =========================================================================
+   3. 输入
+   ========================================================================= */
+const keys = Object.create(null);
+function isDown(...codes){ return codes.some(c => keys[c]); }
+
+window.addEventListener('keydown', e => {
+  if(['ArrowLeft','ArrowRight','ArrowUp','ArrowDown','Space'].includes(e.code)) e.preventDefault();
+  if(!keys[e.code]) onKeyDown(e.code);
+  keys[e.code] = true;
+});
+window.addEventListener('keyup', e => { keys[e.code] = false; });
+window.addEventListener('blur', () => { for(const k in keys) keys[k] = false; });
+
+function onKeyDown(code){
+  if(overlay.classList.contains('show')){
+    if(code === 'Enter' || code === 'Space'){ audioInit(); startMatch(); }
+    return;
+  }
+  if(code === 'KeyP' || code === 'Escape'){
+    if(game.state === 'fight' || game.state === 'intro') game.paused = !game.paused;
+  }
+}
+
+/* =========================================================================
+   4. 特效池
+   ========================================================================= */
+const particles = [];
+const texts = [];
+
+function spawnSpark(x, y, n, colors, spread){
+  for(let i = 0; i < n; i++){
+    particles.push({
+      x, y,
+      vx: rnd(-spread, spread),
+      vy: rnd(-spread * 0.9, spread * 0.35),
+      life: rnd(0.18, 0.45), max: 0.45,
+      size: rndInt(1, 3),
+      color: colors[rndInt(0, colors.length - 1)],
+      g: 320
+    });
+  }
+}
+function spawnText(x, y, str, color){
+  texts.push({ x, y, str: String(str), color, life: 0.7, max: 0.7 });
+}
+function updateFx(dt){
+  for(let i = particles.length - 1; i >= 0; i--){
+    const p = particles[i];
+    p.life -= dt;
+    if(p.life <= 0){ particles.splice(i, 1); continue; }
+    p.vy += p.g * dt;
+    p.x += p.vx * dt;
+    p.y += p.vy * dt;
+    if(p.y > GROUND){ p.y = GROUND; p.vy *= -0.35; p.vx *= 0.6; }
+  }
+  for(let i = texts.length - 1; i >= 0; i--){
+    const t = texts[i];
+    t.life -= dt;
+    t.y -= 34 * dt;
+    if(t.life <= 0) texts.splice(i, 1);
+  }
+}
+
+/* =========================================================================
+   5. 角色数据与状态
+   ========================================================================= */
+const PAL_PLAYER = { dark:'#16244a', main:'#3f7bd9', light:'#8ecbff', metal:'#9aa6bd', accent:'#5cf2d0' };
+const PAL_ENEMY  = { dark:'#3a0f16', main:'#cf3b3b', light:'#ff9a6b', metal:'#a99793', accent:'#ffd166' };
+const PAL_FLASH  = { dark:'#ffffff', main:'#ffffff', light:'#ffffff', metal:'#ffffff', accent:'#ffffff' };
+const OUTLINE    = '#06040e';
+
+function createFighter(name, pal, isAI, x, facing){
+  return {
+    name, pal, isAI,
+    x, y: GROUND, vx: 0, vy: 0, facing,
+    hp: CFG.maxHp, onGround: true,
+    animT: Math.random() * 4, walkPhase: 0,
+    blocking: false, jumpHeld: false,
+    atkElapsed: 0, attackHit: false, cd: 0,
+    hitstun: 0, hitFlash: 0,
+    combo: 0, comboTimer: 0,
+    rounds: 0, dead: false, deadT: 0, victory: false,
+    ai: { think: 0, mode: 'approach', blockTimer: 0, jumpTimer: 2.2, reactedAttack: false }
+  };
+}
+
+const player = createFighter('AZ-01 霜刃', PAL_PLAYER, false, 92, 1);
+const enemy  = createFighter('KR-07 熔核', PAL_ENEMY, true, 228, -1);
+
+function resetFighter(f, x, facing){
+  f.x = x; f.y = GROUND; f.vx = 0; f.vy = 0; f.facing = facing;
+  f.hp = CFG.maxHp; f.onGround = true; f.blocking = false;
+  f.atkElapsed = 0; f.attackHit = false; f.cd = 0;
+  f.hitstun = 0; f.hitFlash = 0; f.combo = 0; f.comboTimer = 0;
+  f.dead = false; f.deadT = 0; f.victory = false; f.jumpHeld = false;
+  f.ai.think = 0; f.ai.mode = 'approach'; f.ai.blockTimer = 0; f.ai.jumpTimer = 2.2; f.ai.reactedAttack = false;
+}
+
+/* =========================================================================
+   6. 战斗判定
+   ========================================================================= */
+function attackBox(f){
+  const w = 30, h = 28;
+  return { x: f.facing > 0 ? f.x + 8 : f.x - 8 - w, y: f.y - 44, w, h };
+}
+function bodyBox(f){ return { x: f.x - 8, y: f.y - 46, w: 16, h: 46 }; }
+function overlap(a, b){
+  return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+}
+
+function startAttack(f, foe){
+  f.atkElapsed = 0.00001;
+  f.attackHit = false;
+  f.blocking = false;
+  f.facing = foe.x >= f.x ? 1 : -1;
+  SFX.swing();
+}
+
+function resolveHit(a, d){
+  if(d.hp <= 0 || d.dead) return;
+  if(!overlap(attackBox(a), bodyBox(d))) return;
+
+  a.attackHit = true;
+  const dir = a.facing;
+  const blocked = d.blocking && d.hitstun <= 0;
+  const dmg = blocked ? Math.max(CFG.blockChip, Math.round(CFG.dmg * CFG.blockMul)) : CFG.dmg;
+
+  d.hp = Math.max(0, d.hp - dmg);
+  d.hitFlash = 0.14;
+  d.hitstun = blocked ? CFG.blockstun : CFG.hitstun;
+  d.vx = dir * (blocked ? 42 : 125);
+  if(!blocked) d.vy = -62;
+  d.blocking = false;
+  // 未格挡被击中会打断自身出招
+  if(!blocked && d.atkElapsed > 0){
+    d.atkElapsed = 0;
+    d.cd = Math.max(d.cd, 0.2);
+  }
+
+  a.combo = (a.comboTimer > 0 ? a.combo : 0) + 1;
+  a.comboTimer = 1.2;
+
+  const hx = d.x - dir * 2, hy = d.y - 28;
+
+  if(blocked){
+    spawnSpark(hx, hy, 8, ['#bcd7ff', '#ffffff', '#7f9dff'], 95);
+    spawnText(hx, hy - 10, 'BLOCK', '#9fc4ff');
+    SFX.block();
+    game.shake = Math.max(game.shake, 2);
+  } else {
+    spawnSpark(hx, hy, 16, ['#ffffff', '#ffd166', a.pal.accent], 155);
+    spawnText(hx, hy - 10, dmg, '#ffd166');
+    SFX.hit();
+    game.shake = Math.max(game.shake, 5);
+    game.freeze = Math.max(game.freeze, 0.06);
+  }
+  updateHpBars();
+}
+
+function separate(a, b){
+  if(a.dead || b.dead) return;
+  const min = 30;
+  const dx = b.x - a.x;
+  if(Math.abs(dx) < min){
+    const push = (min - Math.abs(dx)) / 2 * (dx < 0 ? -1 : 1);
+    a.x -= push; b.x += push;
+    a.x = clamp(a.x, CFG.bounds[0], CFG.bounds[1]);
+    b.x = clamp(b.x, CFG.bounds[0], CFG.bounds[1]);
+  }
+}
+
+/* =========================================================================
+   7. 玩家 / AI 意图
+   ========================================================================= */
+function playerIntent(){
+  const it = { move: 0, jump: false, attack: false, block: false };
+  if(isDown('KeyA', 'ArrowLeft'))  it.move -= 1;
+  if(isDown('KeyD', 'ArrowRight')) it.move += 1;
+  it.jump = isDown('KeyW', 'ArrowUp');
+  it.attack = isDown('KeyJ');
+  it.block = isDown('KeyK');
+  return it;
+}
+
+function aiIntent(f, foe, dt){
+  const it = { move: 0, jump: false, attack: false, block: false };
+  const ai = f.ai;
+  const dist = Math.abs(foe.x - f.x);
+  const dirTo = foe.x >= f.x ? 1 : -1;
+
+  // 对手起手的瞬间反应（不依赖 think 节拍）
+  if(foe.atkElapsed > 0){
+    if(!ai.reactedAttack){
+      ai.reactedAttack = true;
+      if(dist < 58 && Math.random() < 0.45) ai.blockTimer = rnd(0.2, 0.34);
+    }
+  } else {
+    ai.reactedAttack = false;
+  }
+
+  // 防御反应：对手正在挥击且距离近
+  if(ai.blockTimer > 0){
+    ai.blockTimer -= dt;
+    it.block = true;
+    return it;
+  }
+
+  ai.think -= dt;
+  ai.jumpTimer -= dt;
+
+  if(ai.think <= 0){
+    ai.think = rnd(0.12, 0.26);
+    const foeAttacking = foe.atkElapsed > 0 && foe.atkElapsed < CFG.atkActive[1] + 0.04;
+    if(foeAttacking && dist < 56 && Math.random() < 0.55){
+      ai.blockTimer = rnd(0.26, 0.44);
+    } else if(dist > 54){
+      ai.mode = 'approach';
+    } else if(dist < 30){
+      ai.mode = Math.random() < 0.3 ? 'retreat' : 'attack';
+    } else {
+      ai.mode = Math.random() < 0.74 ? 'attack' : 'approach';
+    }
+    if(ai.jumpTimer <= 0 && Math.random() < 0.18){
+      ai.jumpTimer = rnd(2.4, 4.2);
+      it.jump = true;
+    }
+  }
+
+  if(ai.mode === 'attack'){
+    if(dist > 40) it.move = dirTo;
+    else it.attack = true;
+  } else if(ai.mode === 'approach'){
+    it.move = dirTo;
+  } else if(ai.mode === 'retreat'){
+    it.move = -dirTo;
+  }
+  return it;
+}
+
+/* =========================================================================
+   8. 角色更新
+   ========================================================================= */
+function updateFighter(f, foe, dt, allowInput){
+  if(dt <= 0) return;
+
+  f.animT += dt;
+  f.hitFlash = Math.max(0, f.hitFlash - dt);
+  f.hitstun = Math.max(0, f.hitstun - dt);
+  f.cd = Math.max(0, f.cd - dt);
+  if(f.comboTimer > 0){
+    f.comboTimer -= dt;
+    if(f.comboTimer <= 0) f.combo = 0;
+  }
+
+  if(f.dead){
+    f.deadT += dt;
+    f.vy += CFG.gravity * dt;
+    f.y += f.vy * dt;
+    if(f.y > GROUND){ f.y = GROUND; f.vy = 0; }
+    f.vx *= 0.92;
+    f.x = clamp(f.x + f.vx * dt, CFG.bounds[0], CFG.bounds[1]);
+    return;
+  }
+
+  // —— 攻击推进 ——
+  if(f.atkElapsed > 0){
+    f.atkElapsed += dt;
+    if(!f.attackHit && f.atkElapsed >= CFG.atkActive[0] && f.atkElapsed <= CFG.atkActive[1]){
+      resolveHit(f, foe);
+    }
+    if(f.atkElapsed >= CFG.atkDur){
+      f.atkElapsed = 0;
+      f.cd = f.isAI ? rnd(0.32, 0.62) : 0.12;
+    }
+  }
+
+  // —— 意图 ——
+  let it = { move: 0, jump: false, attack: false, block: false };
+  if(allowInput && f.hitstun <= 0 && f.atkElapsed <= 0){
+    it = f.isAI ? aiIntent(f, foe, dt) : playerIntent();
+  }
+
+  // —— 朝向 ——
+  if(f.atkElapsed <= 0 && f.hitstun <= 0){
+    f.facing = foe.x >= f.x ? 1 : -1;
+  }
+
+  // —— 格挡 ——
+  f.blocking = it.block && f.onGround && f.hitstun <= 0 && f.atkElapsed <= 0;
+
+  // —— 水平速度 ——
+  if(f.hitstun > 0){
+    f.vx *= Math.max(0, 1 - 7 * dt);
+  } else if(f.atkElapsed > 0){
+    f.vx *= Math.max(0, 1 - 14 * dt);
+  } else if(f.blocking){
+    f.vx = it.move * CFG.move * 0.25;
+  } else {
+    f.vx = it.move * CFG.move;
+  }
+
+  // —— 跳跃 ——
+  if(it.jump && !f.jumpHeld && f.onGround && f.hitstun <= 0 && f.atkElapsed <= 0 && !f.blocking){
+    f.vy = CFG.jump;
+    f.onGround = false;
+    SFX.jump();
+  }
+  f.jumpHeld = it.jump;
+
+  // —— 出招 ——
+  if(it.attack && f.atkElapsed <= 0 && f.cd <= 0 && f.hitstun <= 0 && !f.blocking){
+    startAttack(f, foe);
+  }
+
+  // —— 物理 ——
+  f.vy += CFG.gravity * dt;
+  f.x += f.vx * dt;
+  f.y += f.vy * dt;
+  if(f.y >= GROUND){ f.y = GROUND; f.vy = 0; f.onGround = true; }
+  else f.onGround = false;
+  f.x = clamp(f.x, CFG.bounds[0], CFG.bounds[1]);
+
+  if(f.onGround && Math.abs(f.vx) > 10) f.walkPhase += dt * 13;
+}
+
+/* =========================================================================
+   9. 回合流程
+   ========================================================================= */
+const game = {
+  state: 'title',   // title | intro | fight | ko | matchend
+  round: 1,
+  timeLeft: CFG.roundTime,
+  introT: 0,
+  koT: 0,
+  koWinner: null,
+  koLabel: 'K.O.',
+  freeze: 0,
+  shake: 0,
+  flash: 0,
+  time: 0,
+  paused: false
+};
+
+function startMatch(){
+  player.rounds = 0;
+  enemy.rounds = 0;
+  game.round = 1;
+  overlay.classList.remove('show');
+  startRound();
+}
+
+function startRound(){
+  resetFighter(player, 92, 1);
+  resetFighter(enemy, 228, -1);
+  particles.length = 0;
+  texts.length = 0;
+  game.state = 'intro';
+  game.introT = 1.8;
+  game.timeLeft = CFG.roundTime;
+  game.freeze = 0;
+  game.shake = 0;
+  game.flash = 0;
+  game.koWinner = null;
+  game.paused = false;
+  updateHpBars();
+  syncPips();
+  updateClock();
+  SFX.round();
+}
+
+function enterKO(){
+  const pDead = player.hp <= 0;
+  const eDead = enemy.hp <= 0;
+  if(!pDead && !eDead) return;
+
+  game.state = 'ko';
+  game.koT = 2.0;
+  game.koWinner = (pDead && eDead) ? null : (pDead ? enemy : player);
+  game.koLabel = (pDead && eDead) ? 'DOUBLE K.O.' : 'K.O.';
+
+  if(game.koWinner) game.koWinner.victory = true;
+
+  [player, enemy].forEach(f => {
+    if(f.hp > 0) return;
+    f.dead = true;
+    f.hitstun = 0;
+    spawnSpark(f.x, f.y - 24, 30, ['#ffffff', '#ffd166', '#ff5c8a', f.pal.main], 190);
+    spawnSpark(f.x, f.y - 24, 14, [f.pal.accent, '#ffffff'], 110);
+  });
+
+  game.shake = 12;
+  game.flash = 0.35;
+  SFX.ko();
+}
+
+function finishRound(){
+  const w = game.koWinner;
+  if(w) w.rounds++;
+  syncPips();
+
+  if(w && w.rounds >= CFG.roundsToWin){
+    game.state = 'matchend';
+    showResult(w === player);
+  } else {
+    game.round++;
+    startRound();
+  }
+}
+
+function timeUp(){
+  game.state = 'ko';
+  game.koT = 2.0;
+  game.koLabel = 'TIME UP';
+  game.koWinner = (player.hp === enemy.hp) ? null : (player.hp > enemy.hp ? player : enemy);
+  if(game.koWinner) game.koWinner.victory = true;
+  SFX.ko();
+}
+
+/* =========================================================================
+   10. 主更新
+   ========================================================================= */
+function update(dt){
+  if(game.paused) return;
+  game.time += dt;
+
+  updateFx(dt);
+  game.shake = Math.max(0, game.shake - dt * 30);
+  game.flash = Math.max(0, game.flash - dt * 2.4);
+
+  if(game.state === 'intro'){
+    game.introT -= dt;
+    if(game.introT <= 0){
+      game.state = 'fight';
+      game.introT = 0;
+    }
+    // 场景内的角色做待机呼吸
+    player.animT += dt; enemy.animT += dt;
+    return;
+  }
+
+  if(game.state === 'fight'){
+    game.freeze = Math.max(0, game.freeze - dt);
+    const fdt = game.freeze > 0 ? 0 : dt;
+
+    game.timeLeft = Math.max(0, game.timeLeft - dt);
+    updateClock();
+
+    updateFighter(player, enemy, fdt, true);
+    updateFighter(enemy, player, fdt, true);
+    separate(player, enemy);
+
+    if(player.hp <= 0 || enemy.hp <= 0){
+      enterKO();
+    } else if(game.timeLeft <= 0){
+      timeUp();
+    }
+    return;
+  }
+
+  if(game.state === 'ko'){
+    game.freeze = Math.max(0, game.freeze - dt);
+    game.koT -= dt;
+    updateFighter(player, enemy, dt, false);
+    updateFighter(enemy, player, dt, false);
+    separate(player, enemy);
+    if(game.koT <= 0) finishRound();
+  }
+}
+
+/* =========================================================================
+   11. 绘制：背景
+   ========================================================================= */
+const stars = Array.from({ length: 54 }, () => ({
+  x: Math.random() * W, y: Math.random() * 96, s: Math.random() < 0.18 ? 2 : 1,
+  p: Math.random() * Math.PI * 2
+}));
+
+const cityFar = [];
+(function buildCity(){
+  let x = -12;
+  while(x < W + 24){
+    const w = rndInt(12, 26), h = rndInt(22, 58);
+    const wins = [];
+    for(let wy = 4; wy < h - 4; wy += 6){
+      for(let wx = 3; wx < w - 3; wx += 6){
+        if(Math.random() < 0.22) wins.push([wx, wy]);
+      }
+    }
+    cityFar.push({ x, w, h, wins });
+    x += w + rndInt(1, 6);
+  }
+})();
+
+function pixelCircle(cx, cy, r, color){
+  ctx.fillStyle = color;
+  for(let y = -r; y <= r; y++){
+    const half = Math.floor(Math.sqrt(Math.max(0, r * r - y * y)));
+    ctx.fillRect(Math.round(cx - half), Math.round(cy + y), half * 2, 1);
+  }
+}
+
+function drawBackground(){
+  // 夜空分段色块
+  const sky = ['#0c0918', '#130e26', '#1a1233', '#231541', '#2d1949', '#381e51'];
+  const bh = Math.ceil(GROUND / sky.length);
+  for(let i = 0; i < sky.length; i++){
+    ctx.fillStyle = sky[i];
+    ctx.fillRect(0, i * bh, W, bh + 1);
+  }
+
+  // 星星
+  for(const s of stars){
+    const tw = 0.45 + 0.55 * Math.abs(Math.sin(game.time * 1.6 + s.p));
+    ctx.globalAlpha = tw;
+    ctx.fillStyle = s.s > 1 ? '#ffffff' : '#b7c9ff';
+    ctx.fillRect(s.x | 0, s.y | 0, s.s, s.s);
+  }
+  ctx.globalAlpha = 1;
+
+  // 月亮（像素圆）
+  pixelCircle(258, 34, 15, '#f6e9c2');
+  ctx.globalAlpha = 0.22;
+  pixelCircle(258, 34, 21, '#f6e9c2');
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#e0cfa4';
+  ctx.fillRect(252, 30, 5, 3);
+  ctx.fillRect(262, 39, 4, 4);
+  ctx.fillRect(255, 40, 3, 2);
+
+  // 远景城市剪影 + 窗户
+  for(const b of cityFar){
+    ctx.fillStyle = '#150f26';
+    ctx.fillRect(b.x, GROUND - 16 - b.h, b.w, b.h + 16);
+    ctx.fillStyle = '#221737';
+    ctx.fillRect(b.x, GROUND - 16 - b.h, b.w, 2);
+  }
+  for(const b of cityFar){
+    ctx.fillStyle = 'rgba(255,209,102,0.55)';
+    for(const [wx, wy] of b.wins){
+      const flick = Math.sin(game.time * 2 + wx * 3 + wy) > 0.85 ? 0 : 1;
+      if(flick) ctx.fillRect(b.x + wx, GROUND - 16 - b.h + wy, 2, 2);
+    }
+  }
+
+  // 近景霓虹柱
+  drawNeonPillar(16);
+  drawNeonPillar(W - 16);
+
+  // 地面
+  ctx.fillStyle = '#090713';
+  ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = '#2a1f42';
+  ctx.fillRect(0, GROUND, W, 3);
+  ctx.fillStyle = '#5b3f7a';
+  ctx.fillRect(0, GROUND, W, 1);
+
+  // 地面网格
+  ctx.fillStyle = 'rgba(120,90,180,0.16)';
+  for(let y = GROUND + 10; y < H; y += 9) ctx.fillRect(0, y, W, 1);
+  for(let x = -40; x < W + 40; x += 34){
+    for(let y = GROUND + 3; y < H; y += 9){
+      const off = (y - GROUND) * 0.9;
+      ctx.fillRect(Math.round(x + off) % W, y, 1, 9);
+    }
+  }
+
+  // 中央能量圆环装饰
+  ctx.strokeStyle = 'rgba(103,245,212,0.08)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.ellipse(W / 2, GROUND + 12, 78, 12, 0, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawNeonPillar(x){
+  const top = GROUND - 64;
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = '#3b2a5e';
+  ctx.fillRect(x - 3, top, 6, GROUND - top);
+  ctx.fillStyle = '#67f5d4';
+  ctx.fillRect(x - 1, top, 2, GROUND - top);
+  const pulse = 0.35 + 0.25 * Math.sin(game.time * 3 + x);
+  ctx.globalAlpha = pulse;
+  ctx.fillStyle = '#67f5d4';
+  ctx.fillRect(x - 5, top - 3, 10, 3);
+  ctx.globalAlpha = 1;
+}
+
+/* =========================================================================
+   12. 绘制：机甲
+   ========================================================================= */
+function drawFighter(f){
+  if(f.dead && f.deadT > 0.55) return;
+  const fade = f.dead ? clamp(1 - f.deadT / 0.55, 0, 1) : 1;
+  const pal = (f.hitFlash > 0 && Math.floor(game.time * 32) % 2 === 0) ? PAL_FLASH : f.pal;
+  const atk = f.atkElapsed > 0;
+  const t = f.atkElapsed;
+
+  // 走路摆动
+  let swing = 0;
+  const moving = f.onGround && Math.abs(f.vx) > 12 && !atk && !f.blocking && f.hitstun <= 0;
+  if(moving) swing = Math.round(Math.sin(f.walkPhase) * 3);
+  if(!f.onGround) swing = -3;
+
+  let bob = Math.round(Math.sin(f.animT * 3) * 1);
+  if(f.hitstun > 0 || !f.onGround) bob = 0;
+
+  // 影子
+  const air = clamp(1 - (GROUND - f.y) / 70, 0.15, 1);
+  ctx.globalAlpha = 0.32 * air * fade;
+  ctx.fillStyle = '#04020a';
+  ctx.fillRect(Math.round(f.x - 10), GROUND - 2, 20, 3);
+  ctx.globalAlpha = 1;
+
+  ctx.save();
+  ctx.translate(Math.round(f.x), Math.round(f.y));
+  ctx.scale(f.facing, 1);
+  ctx.globalAlpha = fade;
+
+  // grow = 1 时为描边剪影层，grow = 0 时为上色层
+  const paint = (cpal, grow, detail) => {
+    const px = (x, y, w, h, c) => {
+      ctx.fillStyle = c;
+      ctx.fillRect(x - grow, y + bob - grow, w + grow * 2, h + grow * 2);
+    };
+
+    // 后腿
+    px(-6 + swing, -17, 4, 14, cpal.dark);
+    px(-7 + swing, -3, 6, 3, cpal.metal);
+    // 前腿
+    px(2 - swing, -17, 4, 14, cpal.main);
+    px(2 - swing, -3, 6, 3, cpal.metal);
+
+    // 后臂
+    px(-12, -31, 4, 10, cpal.dark);
+
+    // 躯干
+    px(-8, -32, 16, 15, cpal.main);
+    px(-8, -32, 16, 2, cpal.light);
+    px(-8, -20, 16, 3, cpal.dark);
+
+    // 肩甲
+    px(-13, -33, 5, 9, cpal.dark);
+    px(-13, -33, 5, 2, cpal.metal);
+    px(8, -33, 5, 9, cpal.dark);
+    px(8, -33, 5, 2, cpal.metal);
+
+    // 头部
+    px(-5, -43, 10, 10, cpal.main);
+    px(-5, -43, 10, 2, cpal.light);
+    px(-4, -39, 8, 3, cpal.accent);
+    px(-3, -35, 6, 2, cpal.dark);
+    px(3, -47, 1, 4, cpal.accent);
+    px(2, -44, 3, 2, cpal.dark);
+
+    // 前臂 / 招式
+    if(f.victory){
+      px(8, -44, 4, 12, cpal.dark);
+      px(7, -49, 6, 5, cpal.metal);
+    } else if(f.blocking){
+      px(6, -37, 5, 12, cpal.dark);
+      px(9, -40, 3, 16, cpal.metal);
+      px(9, -40, 3, 2, cpal.light);
+    } else if(atk){
+      if(t < CFG.atkActive[0]){
+        // 蓄力
+        px(4, -31, 4, 9, cpal.dark);
+        px(2, -23, 6, 5, cpal.metal);
+      } else if(t <= CFG.atkActive[1] + 0.04){
+        // 挥击
+        px(8, -29, 15, 5, cpal.dark);
+        px(22, -31, 7, 9, cpal.metal);
+      } else {
+        // 收招
+        px(6, -30, 6, 8, cpal.dark);
+        px(10, -23, 6, 5, cpal.metal);
+      }
+    } else {
+      // 待机 / 行走
+      px(8, -31, 4, 10, cpal.dark);
+      px(7, -22, 6, 4, cpal.metal);
+    }
+
+    if(!detail) return;
+
+    // 能量核心
+    const glow = 0.55 + 0.45 * Math.sin(game.time * 6);
+    ctx.globalAlpha = glow * 0.5 * fade;
+    px(-3, -28, 6, 6, cpal.accent);
+    ctx.globalAlpha = fade;
+    px(-2, -27, 4, 4, cpal.accent);
+    px(-1, -26, 2, 2, '#ffffff');
+
+    // 格挡能量盾
+    if(f.blocking){
+      ctx.globalAlpha = (0.3 + 0.2 * Math.sin(game.time * 14)) * fade;
+      px(8, -41, 5, 18, cpal.accent);
+      ctx.globalAlpha = fade;
+    }
+
+    // 斩击轨迹
+    if(atk && t >= CFG.atkActive[0] && t <= CFG.atkActive[1] + 0.04){
+      const k = clamp((t - CFG.atkActive[0]) / 0.11, 0, 1);
+      ctx.globalAlpha = (1 - k * 0.85) * fade;
+      for(let i = 0; i < 4; i++){
+        const bx = 20 + i * 5;
+        const hh = 16 - i * 3;
+        ctx.fillStyle = cpal.accent;
+        ctx.fillRect(bx, -37 + bob - (i % 2 ? 2 : 0), 3, hh);
+      }
+      ctx.globalAlpha = fade;
+    }
+  };
+
+  paint(OUTLINE, 1, false);
+  paint(pal, 0, true);
+
+  ctx.restore();
+}
+
+/* =========================================================================
+   13. 绘制：HUD 内特效 / 文字
+   ========================================================================= */
+function drawFx(){
+  for(const p of particles){
+    ctx.globalAlpha = clamp(p.life / p.max, 0, 1);
+    ctx.fillStyle = p.color;
+    ctx.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
+  }
+  ctx.globalAlpha = 1;
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  for(const t of texts){
+    ctx.globalAlpha = clamp(t.life / t.max, 0, 1);
+    ctx.font = 'bold 8px ui-monospace, monospace';
+    ctx.fillStyle = 'rgba(0,0,0,.65)';
+    ctx.fillText(t.str, Math.round(t.x) + 1, Math.round(t.y) + 1);
+    ctx.fillStyle = t.color;
+    ctx.fillText(t.str, Math.round(t.x), Math.round(t.y));
+  }
+  ctx.globalAlpha = 1;
+}
+
+function bigText(txt, x, y, color, scale){
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(scale, scale);
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 18px ui-monospace, monospace';
+  ctx.fillStyle = 'rgba(0,0,0,.7)';
+  ctx.fillText(txt, 2, 2);
+  ctx.fillStyle = color;
+  ctx.fillText(txt, 0, 0);
+  ctx.restore();
+}
+
+function drawBanner(){
+  if(game.state === 'intro'){
+    if(game.introT > 0.62){
+      bigText('ROUND ' + game.round, W / 2, H / 2 - 18, '#ffd166', 1);
+    } else {
+      const k = clamp((0.62 - game.introT) / 0.16, 0, 1);
+      bigText('FIGHT!', W / 2, H / 2 - 18, '#ff5c8a', 1 + k * 0.3);
+    }
+  } else if(game.state === 'ko'){
+    bigText(game.koLabel, W / 2, H / 2 - 22, '#ffffff', 1.15);
+  }
+}
+
+function drawPauseMask(){
+  if(!game.paused) return;
+  ctx.fillStyle = 'rgba(4,2,10,.6)';
+  ctx.fillRect(0, 0, W, H);
+  bigText('PAUSED', W / 2, H / 2, '#67f5d4', 1);
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#8d80b5';
+  ctx.font = '7px ui-monospace, monospace';
+  ctx.fillText('按 P 继续', W / 2, H / 2 + 20);
+}
+
+/* =========================================================================
+   14. 渲染主循环
+   ========================================================================= */
+function render(){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+
+  const sx = game.shake > 0 ? Math.round(rnd(-game.shake, game.shake) * 0.6) : 0;
+  const sy = game.shake > 0 ? Math.round(rnd(-game.shake, game.shake) * 0.4) : 0;
+
+  ctx.save();
+  ctx.translate(sx, sy);
+
+  drawBackground();
+
+  // 角色按 x 排序，靠前（y 大）的后画
+  const order = player.x <= enemy.x ? [player, enemy] : [enemy, player];
+  for(const f of order) drawFighter(f);
+
+  drawFx();
+  drawBanner();
+
+  ctx.restore();
+
+  // 全屏闪白
+  if(game.flash > 0){
+    ctx.globalAlpha = clamp(game.flash, 0, 0.85);
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.globalAlpha = 1;
+  }
+
+  // 屏幕抖动时四周留出的黑边
+  if(sx || sy){
+    ctx.fillStyle = '#05030c';
+    if(sx > 0) ctx.fillRect(0, 0, sx, H);
+    if(sx < 0) ctx.fillRect(W + sx, 0, -sx, H);
+    if(sy > 0) ctx.fillRect(0, 0, W, sy);
+    if(sy < 0) ctx.fillRect(0, H + sy, W, -sy);
+  }
+
+  drawPauseMask();
+}
+
+/* =========================================================================
+   15. HUD 同步
+   ========================================================================= */
+const $ = id => document.getElementById(id);
+const els = {
+  hp1: $('hp1'), hp2: $('hp2'), tr1: $('tr1'), tr2: $('tr2'),
+  clock: $('clock'), pips1: $('pips1'), pips2: $('pips2'),
+  overlay: $('overlay')
+};
+const overlay = els.overlay;
+
+function updateHpBars(){
+  const p = clamp(player.hp / CFG.maxHp, 0, 1) * 100;
+  const e = clamp(enemy.hp / CFG.maxHp, 0, 1) * 100;
+  els.hp1.style.width = p + '%';
+  els.hp2.style.width = e + '%';
+  els.tr1.style.width = p + '%';
+  els.tr2.style.width = e + '%';
+}
+function updateClock(){
+  els.clock.textContent = String(Math.ceil(game.timeLeft)).padStart(2, '0');
+}
+function syncPips(){
+  [[els.pips1, player], [els.pips2, enemy]].forEach(([el, f]) => {
+    [...el.children].forEach((pip, i) => pip.classList.toggle('on', i < f.rounds));
+  });
+}
+
+/* =========================================================================
+   16. 覆盖层 UI
+   ========================================================================= */
+const TITLE_HTML = `
+  <h1>PIXEL MECHA</h1>
+  <p class="sub">像 素 机 甲 · 双 机 对 战</p>
+  <div class="keys">
+    <div><kbd>A</kbd><kbd>D</kbd> 移动</div>
+    <div><kbd>W</kbd> 跳跃</div>
+    <div><kbd>J</kbd> 攻击</div>
+    <div><kbd>K</kbd> 防御</div>
+  </div>
+  <p class="sub" style="letter-spacing:.1em;font-size:10px;margin-top:4px">
+    BO3 赛制 · 每次命中 -9 HP · 格挡仅受 20% 伤害
+  </p>
+  <button>按 ENTER 开始</button>
+`;
+
+function showTitle(){
+  overlay.innerHTML = TITLE_HTML;
+  overlay.classList.add('show');
+}
+function showResult(win){
+  overlay.innerHTML = `
+    <h1 class="${win ? '' : 'hot'}">${win ? 'VICTORY' : 'DEFEAT'}</h1>
+    <p class="sub">${win ? 'AZ-01 霜刃 击破了对手' : 'KR-07 熔核 压制了你'}</p>
+    <p class="sub" style="letter-spacing:.1em;font-size:10px">
+      比分 ${player.rounds} : ${enemy.rounds}
+    </p>
+    <button>按 ENTER 再战</button>
+  `;
+  overlay.classList.add('show');
+}
+overlay.addEventListener('click', () => {
+  if(overlay.classList.contains('show')){ audioInit(); startMatch(); }
+});
+
+/* =========================================================================
+   17. 启动
+   ========================================================================= */
+let last = performance.now();
+function loop(now){
+  const dt = Math.min(0.033, (now - last) / 1000);
+  last = now;
+  update(dt);
+  render();
+  requestAnimationFrame(loop);
+}
+
+resetFighter(player, 92, 1);
+resetFighter(enemy, 228, -1);
+updateHpBars();
+updateClock();
+syncPips();
+showTitle();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>
