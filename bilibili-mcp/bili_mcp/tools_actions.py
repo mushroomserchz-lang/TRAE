@@ -241,6 +241,40 @@ def register(mcp, client: BiliClient, config: Config) -> None:
         }
 
     @mcp.tool()
+    def bili_favorite_folder_create(name: str, private: bool = False) -> dict:
+        """新建收藏夹（需要登录 + 写权限）。private=True 表示私密收藏夹。"""
+        _require_write(config)
+        title = (name or "").strip()
+        if not title:
+            raise BiliError(-2, "收藏夹名称不能为空")
+        if len(title) > 20:
+            raise BiliError(-2, "收藏夹名称最长 20 个字符")
+        data = client.request(
+            "POST",
+            f"{API}/x/v3/fav/folder/add",
+            data={"title": title, "privacy": 1 if private else 0, "csrf": client.csrf},
+            need_login=True,
+        )
+        return {
+            "id": (data or {}).get("id"),
+            "name": title,
+            "private": private,
+            "success": True,
+        }
+
+    @mcp.tool()
+    def bili_favorite_folder_delete(media_id: int) -> dict:
+        """删除收藏夹（需要登录 + 写权限，操作不可撤销）。"""
+        _require_write(config)
+        client.request(
+            "POST",
+            f"{API}/x/v3/fav/folder/del",
+            data={"media_ids": str(int(media_id)), "csrf": client.csrf},
+            need_login=True,
+        )
+        return {"media_id": int(media_id), "success": True}
+
+    @mcp.tool()
     def bili_publish_dynamic(text: str) -> dict:
         """发布一条纯文字动态（需要登录 + 写权限）。长度 1~2000 字。"""
         _require_write(config)

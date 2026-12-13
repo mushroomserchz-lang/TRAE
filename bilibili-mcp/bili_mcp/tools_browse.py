@@ -108,6 +108,24 @@ def register(mcp, client: BiliClient) -> None:
         }
 
     @mcp.tool()
+    def bili_search_suggest(keyword: str) -> dict:
+        """获取搜索联想词（输入补全），适合在正式搜索前确认关键词。"""
+        payload = client.request(
+            "GET",
+            "https://s.search.bilibili.com/main/suggest",
+            params={"term": keyword},
+            raw=True,
+        )
+        result = payload.get("result") or {}
+        return {
+            "keyword": keyword,
+            "items": [
+                clean_html(item.get("value") or item.get("term"))
+                for item in (result.get("tag") or [])[:15]
+            ],
+        }
+
+    @mcp.tool()
     def bili_hot_search() -> dict:
         """获取 B 站当前热搜词。"""
         payload = client.request(
